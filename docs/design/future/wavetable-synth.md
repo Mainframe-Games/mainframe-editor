@@ -4,8 +4,8 @@
 proposal (2026-10-18) · **Depends on:** [Music editor](music-editor.md) (`SongEngine`, `IInstrument`, the song model),
 the Phase 1 built-in effects framework (`BuiltinParam`, `BuiltinEffect`, `Effects/Dsp/`, the plugin window; its design
 doc `docs/design/music-effects.md` and ADR 0193 land with it) · **ADR draft:**
-[0195](../../../memory/decisions/0195-wavetable-synth.md) · **Related:** [Sound designer](sound-designer.md) (ZzFX, the
-other built-in instrument), [Editor](../editor.md#song-tab-music-editor), [Audio](../audio.md)
+[0195](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0195-wavetable-synth.md) · **Related:** [Sound designer](sound-designer.md) (ZzFX, the
+other built-in instrument), [Editor](../editor.md#song-tab-music-editor), [Audio](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/audio.md)
 
 ## Problem
 

@@ -22,7 +22,7 @@ public sealed class PluginIntegrationTests : IDisposable
         var helper = PluginHostClient.Locate();
         Assert.SkipWhen(helper is null, $"No {PluginHostClient.ExecutableName} for this platform yet (natives.yml builds it).");
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "MainframeEngine.slnx")))
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "MainframeEditor.slnx")))
             dir = dir.Parent;
         var bundle = dir is null ? null : Path.Combine(dir.FullName, "Native", "build", "PluginHost", "tests", "plugins", "mf_test_plugins.vst3");
         Assert.SkipWhen(bundle is null || !Path.Exists(bundle), "The test plugin bundle is not built (run Native/build.sh).");

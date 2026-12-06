@@ -11,7 +11,7 @@
         <AssemblyName>MainframeEngine.Editor</AssemblyName>
         <RootNamespace>MainframeEngine.Editor</RootNamespace>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-        <ApplicationIcon>..\docs\images\brand\logo.ico</ApplicationIcon>
+        <ApplicationIcon>..\engine\docs\images\brand\logo.ico</ApplicationIcon>
         <!--
           CA1515 (make public types internal) targets application assemblies nobody references. The editor's API is
           public on purpose: its tests drive it, and game assemblies implement ICustomInspector / [CustomInspector].
@@ -22,20 +22,17 @@
         <!-- The editor app's product name (Windows exe metadata); the engine and every other project keep the
              repo-wide "Mainframe Engine" from Directory.Build.props. -->
         <Product>Mainframe Editor</Product>
-        <!-- The editor's own version (EditorInfo.Version; ADR 0289): -p:MainframeEditorVersion=X.Y.Z sets it alone, as
-             -p:MainframeEngineVersion does the engine's (Directory.Build.props). A global -p:Version still sets both. -->
-        <Version Condition="'$(MainframeEditorVersion)' != ''">$(MainframeEditorVersion)</Version>
     </PropertyGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\MainframeEngine\MainframeEngine.csproj" />
+        <ProjectReference Include="..\engine\MainframeEngine\MainframeEngine.csproj" />
         <!-- Video mode (docs/design/video-editor.md): Cutback's logic, editor-only; games never reference it. -->
         <ProjectReference Include="..\MainframeEngine.Video\MainframeEngine.Video.csproj" />
         <!--
           The export pipeline (File › Export, the export flags; docs/design/game-export.md) and the tool helpers the editor
           builds games with (ProcessRunner, DotnetSdk, GameProjectLayout, MsBuildOutputParser), shared with mf-export.
         -->
-        <ProjectReference Include="..\Tools\MainframeEngine.Export\MainframeEngine.Export.csproj" />
+        <ProjectReference Include="..\engine\Tools\MainframeEngine.Export\MainframeEngine.Export.csproj" />
     </ItemGroup>
 
     <ItemGroup>
@@ -57,8 +54,8 @@
       so a release editor creates package-based games without an engine checkout. Development runs use the checkout's.
     -->
     <ItemGroup>
-        <None Include="..\Templates\MainframeEngine.Templates\content\mfgame\**"
-              Exclude="..\Templates\MainframeEngine.Templates\content\mfgame\**\bin\**;..\Templates\MainframeEngine.Templates\content\mfgame\**\obj\**"
+        <None Include="..\engine\Templates\MainframeEngine.Templates\content\mfgame\**"
+              Exclude="..\engine\Templates\MainframeEngine.Templates\content\mfgame\**\bin\**;..\engine\Templates\MainframeEngine.Templates\content\mfgame\**\obj\**"
               Link="Templates\mfgame\%(RecursiveDir)%(Filename)%(Extension)"
               CopyToOutputDirectory="Never" CopyToPublishDirectory="PreserveNewest" Visible="false" />
     </ItemGroup>
@@ -104,15 +101,15 @@
     <PropertyGroup>
         <MacAppDisplayName>Mainframe Editor</MacAppDisplayName>
         <MacAppBundleId>com.mainframegames.editor</MacAppBundleId>
-        <MacAppIcon>../docs/images/brand/logo.icns</MacAppIcon>
+        <MacAppIcon>../engine/docs/images/brand/logo.icns</MacAppIcon>
     </PropertyGroup>
-    <Import Project="..\build\macos\DevAppBundle.targets" />
+    <Import Project="..\engine\build\macos\DevAppBundle.targets" />
 
     <!-- macOS release: an osx publish writes the apphost of the release bundle (Contents/MacOS), which starts the editor
          from Contents/MonoBundle (build/macos/BundleAppHost.targets, build/package-editor.sh). -->
     <PropertyGroup>
         <MacBundleAppDirectory>MonoBundle</MacBundleAppDirectory>
     </PropertyGroup>
-    <Import Project="..\build\macos\BundleAppHost.targets" />
+    <Import Project="..\engine\build\macos\BundleAppHost.targets" />
 
 </Project>

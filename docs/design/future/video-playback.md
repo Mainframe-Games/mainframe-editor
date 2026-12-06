@@ -1,11 +1,11 @@
 # Proposal: Video playback
 
 **Milestone:** [Video playback](../../milestones.md#video-playback-) (G16) · **Status:** ⬜ planned ·
-**Depends on:** [M7 audio](../audio.md) (buses, generator voices), [GPU resources](../gpu-resources.md) (upload queue,
-deletion queue), [M8 game UI](../game-ui.md) (`engine://` textures), [Native libraries](../natives.md) (if the chosen
-decoder is native) · **Related:** [Game export](../game-export.md) (G5), [World-space UI](../world-space-ui.md) (G11: GPU
-textures on meshes), [Accessibility](accessibility.md) (G14: subtitles), [Mobile core](mobile.md) (M12),
-[Consoles](consoles.md), [Rendering backend abstraction](rendering-backend-abstraction.md) (M11)
+**Depends on:** [M7 audio](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/audio.md) (buses, generator voices), [GPU resources](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/gpu-resources.md) (upload queue,
+deletion queue), [M8 game UI](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/game-ui.md) (`engine://` textures), [Native libraries](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/natives.md) (if the chosen
+decoder is native) · **Related:** [Game export](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/game-export.md) (G5), [World-space UI](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/world-space-ui.md) (G11: GPU
+textures on meshes), [Accessibility](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/future/accessibility.md) (G14: subtitles), [Mobile core](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/future/mobile.md) (M12),
+[Consoles](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/future/consoles.md), [Rendering backend abstraction](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/future/rendering-backend-abstraction.md) (M11)
 
 ## Problem
 
@@ -59,7 +59,7 @@ What exists and what video should build on:
   (`MainframeEngine/Src/Resources/Import/AssetImporters.cs:25-33`). Editor custom inspectors with previews exist
   (`MainframeEngine.Editor/Src/Inspector/ZzfxStreamInspector.cs:24`).
 - **No codec anywhere.** NuGet audio is NVorbis and SoundFlow (`Directory.Packages.props:28-29`). The only Xiph
-  natives are libogg and libvorbis inside the editor-only `mfplughost` ([natives.md](../natives.md#layout)).
+  natives are libogg and libvorbis inside the editor-only `mfplughost` ([natives.md](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/natives.md#layout)).
 
 ## Goals
 
@@ -83,7 +83,7 @@ What exists and what video should build on:
 - **Network streaming** (HLS, DASH), DRM, and arbitrary user files (`.mp4`/`.mov` from players' disks).
 - **HDR video** (PQ/HLG, BT.2020 wide gamut output). 10-bit SDR is in scope if the codec has it.
 - **Alpha video**, 4:2:2/4:4:4, interlaced content, variable playback speed beyond 0.5–2× with pitch shift.
-- **Subtitles inside the container.** Captions come from G14 ([Accessibility](accessibility.md)) on the same clock.
+- **Subtitles inside the container.** Captions come from G14 ([Accessibility](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/future/accessibility.md)) on the same clock.
 - **Choosing the codec in this document.** See [Codec and decoder](#codec-and-decoder-the-decision).
 
 ## Design
@@ -270,7 +270,7 @@ null device plays nothing but advances `FramesConsumed`, so sync stays exercised
     descriptor sets are not rewritten per frame. G11 needs the same for UI on meshes; whichever lands first builds it.
   - *RmlUi:* `UiServer.RegisterTexture(name, VideoTexture)` wraps the internal `Func<UiTextureView>` path; opaque.
 - **Shader rules.** Slang, `mul(v, M)`, `SV_VulkanVertexID`, committed `.spv` + `shaders.lock`
-  ([shaders.md](../shaders.md#writing-shaders)). Engine shaders resolve through `ContentPaths.Resolve`.
+  ([shaders.md](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/shaders.md#writing-shaders)). Engine shaders resolve through `ContentPaths.Resolve`.
 
 ### Cutscenes and intro videos
 
@@ -320,13 +320,13 @@ if the load outlasts them. `--hidden`, `--max-frames` and QA runs skip intros (`
 
 ### Export and packaging
 
-- Videos ship through the preset's `include` globs like any `Assets/` file ([Game export](../game-export.md)).
+- Videos ship through the preset's `include` globs like any `Assets/` file ([Game export](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/game-export.md)).
   Archives store already-compressed video without deflate (`CompressionLevel.NoCompression` by extension).
 - Validation (`ExportIssue`): `video-source-format` (a `.mov`/`.mp4`/`.y4m` under `Assets/` that the game cannot
   play: warning, with an `exclude` fix), `video-large` (over 200 MB: warning about Steam patch sizes).
 - A native decoder ships in `MainframeEngine/runtimes/<rid>/native` like `mfrmlui`; its licence text joins
   `THIRD_PARTY_NOTICES.md` and the credits list. Mobile and console builds link it statically
-  ([mobile.md](mobile.md), [consoles.md](consoles.md)).
+  ([mobile.md](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/future/mobile.md), [consoles.md](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/future/consoles.md)).
 
 ### Codec and decoder (the decision)
 
@@ -458,15 +458,15 @@ management, and it is unavailable on MoltenVK and lavapipe; the engine targets V
 
 ## Related
 
-- [Audio](../audio.md): streaming thread, `AudioStreamGenerator`, buses, voices
-- [GPU resources](../gpu-resources.md): allocator, upload and deletion queues
-- [Color pipeline](../color-pipeline.md): sRGB vs linear views; [Shaders](../shaders.md): Slang rules
-- [Game UI](../game-ui.md): `UiLayer`, `engine://` textures, data models; [Localization](../localization.md): `Tr`
-- [Asset pipeline](../asset-pipeline.md): importers, `.mfmeta`; [Native libraries](../natives.md): shims, CI, licences
-- [Project and GameHost](../project-and-gamehost.md): `loading` section, headless host
-- Gameplay toolkit siblings: [Game export](../game-export.md) (G5), [Save games and settings](save-and-settings.md)
-  (G4: user volume), [World-space UI](../world-space-ui.md) (G11: external textures),
-  [Haptics and input glyphs](input-haptics-and-glyphs.md) (G12: skip glyph), [Accessibility](accessibility.md) (G14:
+- [Audio](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/audio.md): streaming thread, `AudioStreamGenerator`, buses, voices
+- [GPU resources](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/gpu-resources.md): allocator, upload and deletion queues
+- [Color pipeline](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/color-pipeline.md): sRGB vs linear views; [Shaders](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/shaders.md): Slang rules
+- [Game UI](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/game-ui.md): `UiLayer`, `engine://` textures, data models; [Localization](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/localization.md): `Tr`
+- [Asset pipeline](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/asset-pipeline.md): importers, `.mfmeta`; [Native libraries](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/natives.md): shims, CI, licences
+- [Project and GameHost](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/project-and-gamehost.md): `loading` section, headless host
+- Gameplay toolkit siblings: [Game export](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/game-export.md) (G5), [Save games and settings](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/future/save-and-settings.md)
+  (G4: user volume), [World-space UI](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/world-space-ui.md) (G11: external textures),
+  [Haptics and input glyphs](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/future/input-haptics-and-glyphs.md) (G12: skip glyph), [Accessibility](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/future/accessibility.md) (G14:
   captions)
-- [Mobile core](mobile.md) (M12), [Consoles](consoles.md),
-  [Rendering backend abstraction](rendering-backend-abstraction.md) (M11: D3D12 Video, WebGPU)
+- [Mobile core](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/future/mobile.md) (M12), [Consoles](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/future/consoles.md),
+  [Rendering backend abstraction](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/future/rendering-backend-abstraction.md) (M11: D3D12 Video, WebGPU)

@@ -16,13 +16,17 @@ public static class TemplateLocator
     /// <summary>The template folder inside a checkout.</summary>
     public static readonly string CheckoutTemplateRelativePath = Path.Combine("Templates", "MainframeEngine.Templates", "content", "mfgame");
 
+    /// <summary>The engine submodule's folder in the editor repository (ADR 0289), checked at every level of the walk up.</summary>
+    public const string SubmoduleDirectory = "engine";
+
     /// <summary>The template folder next to a packaged editor.</summary>
     public static readonly string PackagedTemplateRelativePath = Path.Combine("Templates", "mfgame");
 
     /// <summary>
     /// The engine checkout: <see cref="EnginePathVariable"/> when it holds <c>MainframeEngine/MainframeEngine.csproj</c>,
-    /// else the first folder at or above <paramref name="startDirectory"/> (default: the app folder) holding both the
-    /// engine project and the <c>mfgame</c> template. Null when there is none (a packaged editor without sources).
+    /// else the first folder at or above <paramref name="startDirectory"/> (default: the app folder), or its
+    /// <see cref="SubmoduleDirectory"/> (the editor repository's engine checkout), holding both the engine project and
+    /// the <c>mfgame</c> template. Null when there is none (a packaged editor without sources).
     /// </summary>
     public static string? FindEngineCheckout(string? startDirectory = null)
     {
@@ -39,8 +43,11 @@ public static class TemplateLocator
             return null;
         for (var directory = Path.TrimEndingDirectorySeparator(Path.GetFullPath(start)); directory is not null; directory = Path.GetDirectoryName(directory))
         {
-            if (File.Exists(Path.Combine(directory, EngineProjectRelativePath)) && IsTemplate(Path.Combine(directory, CheckoutTemplateRelativePath)))
+            if (IsCheckout(directory))
                 return directory;
+            var submodule = Path.Combine(directory, SubmoduleDirectory);
+            if (IsCheckout(submodule))
+                return submodule;
         }
 
         return null;
@@ -65,6 +72,9 @@ public static class TemplateLocator
         var packaged = Path.GetFullPath(Path.Combine(app, PackagedTemplateRelativePath));
         return IsTemplate(packaged) ? packaged : null;
     }
+
+    private static bool IsCheckout(string directory) =>
+        File.Exists(Path.Combine(directory, EngineProjectRelativePath)) && IsTemplate(Path.Combine(directory, CheckoutTemplateRelativePath));
 
     /// <summary>True when <paramref name="directory"/> holds <c>.template.config/template.json</c>.</summary>
     public static bool IsTemplate(string directory) =>

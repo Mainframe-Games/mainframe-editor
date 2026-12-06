@@ -1,0 +1,334 @@
+name: CI
+
+# No push trigger: main only changes through pull requests that already passed this workflow.
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_call: # publish.yml re-runs the full suite before releasing
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
+  NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
+
+jobs:
+  build-test:
+    name: build-test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Engine submodule (and Spine, the only engine submodule a build needs)
+        shell: bash
+        run: |
+          git submodule update --init --depth 1 engine
+          git -C engine submodule update --init --depth 1 Plugins/Spine
+
+      # This repo's LFS content minus the README images; the engine's build and test content (as its own CI pulls it).
+      # Cached by object ID (.lfs-assets-id), so repeat runs use no LFS bandwidth.
+      - name: List LFS objects
+        shell: bash
+        run: |
+          {
+            git lfs ls-files -l --exclude="docs/**,Tests/MainframeEngine.Editor.RenderTests/**"
+            git -C engine lfs ls-files -l --exclude="docs/**,Examples/**,Tests/MainframeEngine.RenderTests/**"
+          } | cut -d' ' -f1 | sort > .lfs-assets-id
+
+      - name: Cache LFS objects
+        uses: actions/cache@v4
+        with:
+          path: |
+            .git/lfs
+            .git/modules/engine/lfs
+          key: lfs-build-test-${{ runner.os }}-${{ hashFiles('.lfs-assets-id') }}
+          restore-keys: lfs-build-test-${{ runner.os }}-
+
+      - name: Fetch LFS objects
+        shell: bash
+        run: |
+          git lfs pull --exclude="docs/**,Tests/MainframeEngine.Editor.RenderTests/**"
+          git -C engine lfs pull --exclude="docs/**,Examples/**,Tests/MainframeEngine.RenderTests/**"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.NUGET_PACKAGES }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', 'engine/Directory.Packages.props', '**/*.csproj', 'global.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Restore
+        run: dotnet restore MainframeEditor.slnx
+
+      # CompileShaders=false: the runners have no slangc, so the engine's committed .spv are used (the engine's CI checks
+      # them); otherwise the "slangc not found" build warning would fail -warnaserror.
+      - name: Build (warnings are errors)
+        run: dotnet build MainframeEditor.slnx -c Release --no-restore -warnaserror -p:CompileShaders=false
+
+      # The release archive step of publish.yml (build/package-editor.sh) on this OS, with a stand-in publish folder.
+      - name: Packaging smoke (release archive)
+        shell: bash
+        run: |
+          case "${{ runner.os }}" in
+            Windows) rid=win-x64 ;;
+            macOS) rid=osx-arm64 ;;
+            *) rid=linux-x64 ;;
+          esac
+          mkdir -p artifacts/package-smoke/publish
+          echo stand-in > artifacts/package-smoke/publish/MainframeEngine.Editor
+          build/package-editor.sh "$rid" 0.0.0-smoke artifacts/package-smoke/publish artifacts/package-smoke/out
+          ls -l artifacts/package-smoke/out
+          test -s artifacts/package-smoke/out/MainframeEditor-0.0.0-smoke-"$rid".*
+
+      - name: Editor unit tests
+        run: >-
+          dotnet test Tests/MainframeEngine.Editor.Tests -c Release --no-build
+          --logger "trx;LogFileName=editor-tests.trx"
+          --results-directory TestResults
+
+      - name: Video unit tests
+        run: >-
+          dotnet test Tests/MainframeEngine.Video.Tests -c Release --no-build
+          --logger "trx;LogFileName=video-tests.trx"
+          --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-results-${{ matrix.os }}
+          path: TestResults/**/*.trx
+          if-no-files-found: warn
+
+  format:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Engine submodule
+        run: |
+          git submodule update --init --depth 1 engine
+          git -C engine submodule update --init --depth 1 Plugins/Spine
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.NUGET_PACKAGES }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', 'engine/Directory.Packages.props', '**/*.csproj', 'global.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: dotnet format
+        run: dotnet format MainframeEditor.slnx --verify-no-changes --exclude engine
+
+  render-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      # Lavapipe (Mesa's CPU Vulkan driver) only: deterministic output for the 'lavapipe' goldens.
+      VK_DRIVER_FILES: /usr/share/vulkan/icd.d/lvp_icd.json
+      VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.json
+      SDL_VIDEODRIVER: x11
+      SDL_AUDIODRIVER: dummy
+      RENDER_TEST_ARTIFACTS: ${{ github.workspace }}/artifacts/render-tests
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Engine submodule
+        run: |
+          git submodule update --init --depth 1 engine
+          git -C engine submodule update --init --depth 1 Plugins/Spine
+
+      # This repo's goldens and editor content; the engine's build content and its test assets (the showcase scene, the
+      # template), not its own goldens.
+      - name: List LFS objects
+        run: |
+          {
+            git lfs ls-files -l --exclude="docs/**"
+            git -C engine lfs ls-files -l --exclude="docs/**,Examples/**,Tests/MainframeEngine.RenderTests/**"
+          } | cut -d' ' -f1 | sort > .lfs-assets-id
+
+      - name: Cache LFS objects
+        uses: actions/cache@v4
+        with:
+          path: |
+            .git/lfs
+            .git/modules/engine/lfs
+          key: lfs-render-tests-${{ hashFiles('.lfs-assets-id') }}
+          restore-keys: lfs-render-tests-
+
+      - name: Fetch LFS objects
+        run: |
+          git lfs pull --exclude="docs/**"
+          git -C engine lfs pull --exclude="docs/**,Examples/**,Tests/MainframeEngine.RenderTests/**"
+
+      - name: Install lavapipe, validation layers and Xvfb
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            mesa-vulkan-drivers vulkan-validationlayers libvulkan1 vulkan-tools xvfb xauth \
+            libx11-6 libx11-xcb1 libxext6 libxfixes3 libxrandr2 libxinerama1 libxcursor1 libxi6 libxss1 libxkbcommon0
+          test -f "$VK_DRIVER_FILES"
+          vulkaninfo --summary
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.NUGET_PACKAGES }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', 'engine/Directory.Packages.props', '**/*.csproj', 'global.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Build render tests
+        run: dotnet build Tests/MainframeEngine.Editor.RenderTests -c Release -warnaserror -p:CompileShaders=false
+
+      - name: Render tests (goldens, validation gate, allocation gate)
+        run: >-
+          xvfb-run -a -s "-screen 0 1280x1024x24"
+          dotnet test Tests/MainframeEngine.Editor.RenderTests -c Release --no-build
+          --logger "trx;LogFileName=render-tests.trx"
+          --logger "console;verbosity=normal"
+          --results-directory TestResults
+
+      # A frame without a lavapipe golden skips only its comparison; the test copies it to new-goldens/lavapipe/.
+      - name: Frames without a golden
+        if: always()
+        run: |
+          dir=artifacts/render-tests/new-goldens
+          files=""
+          if [ -d "$dir" ]; then files=$(cd "$dir" && find . -name '*.png' | sed 's|^\./||' | sort); fi
+          if [ -z "$files" ]; then
+            echo "Every compared frame has a golden."
+            exit 0
+          fi
+          echo "### Frames without a golden (comparison skipped)" >> "$GITHUB_STEP_SUMMARY"
+          for f in $files; do
+            echo "::warning title=No golden::$f: golden comparison skipped; review and commit it from the render-tests artifact (new-goldens/)"
+            echo "- \`$f\`" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Upload render artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: render-tests
+          path: |
+            artifacts/render-tests/
+            TestResults/**/*.trx
+          if-no-files-found: warn
+
+  demo-zip:
+    # The engine's Demo, zipped like its release (engine/build/package-demo.sh) and opened the way Download Demo does:
+    # layout, engine path, dotnet build (the check moved here from the engine's template job; ADR 0289).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Engine submodule
+        run: |
+          git submodule update --init --depth 1 engine
+          git -C engine submodule update --init --depth 1 Plugins/Spine
+
+      - name: List LFS objects
+        run: |
+          {
+            git lfs ls-files -l --exclude="docs/**,Tests/**"
+            git -C engine lfs ls-files -l --exclude="docs/**,Tests/**"
+          } | cut -d' ' -f1 | sort > .lfs-assets-id
+
+      - name: Cache LFS objects
+        uses: actions/cache@v4
+        with:
+          path: |
+            .git/lfs
+            .git/modules/engine/lfs
+          key: lfs-demo-zip-${{ hashFiles('.lfs-assets-id') }}
+          restore-keys: lfs-demo-zip-
+
+      - name: Fetch LFS objects
+        run: |
+          git lfs pull --exclude="docs/**,Tests/**"
+          git -C engine lfs pull --exclude="docs/**,Tests/**"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.NUGET_PACKAGES }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', 'engine/Directory.Packages.props', '**/*.csproj', 'global.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Demo release zip
+        run: |
+          engine/build/package-demo.sh 0.0.0-ci "$RUNNER_TEMP/demo-zip"
+          dotnet run --project MainframeEngine.Editor -c Release -p:CompileShaders=false -- --validate-demo-zip "$RUNNER_TEMP/demo-zip/MainframeEngine.Demo-v0.0.0-ci.zip" --build
+
+  workflow:
+    # The Mainframe workflow's check (.agents/workflow.md).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 2
+
+      - name: Check the workflow's copy and documents
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          base=HEAD
+          if [ "$EVENT" = "pull_request" ]; then
+            base=HEAD^1
+          fi
+          bash .agents/mainframe-workflow/scripts/check.sh --base "$base"
+
+  ci-success:
+    # The single required status check (repo ruleset). Do not rename.
+    if: always()
+    needs: [build-test, format, render-tests, demo-zip, workflow]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: All jobs succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: $RESULTS"
+          for result in $RESULTS; do
+            if [ "$result" != "success" ]; then
+              echo "::error::A required job did not succeed."
+              exit 1
+            fi
+          done

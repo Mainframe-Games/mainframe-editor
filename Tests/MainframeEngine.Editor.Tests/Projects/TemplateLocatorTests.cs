@@ -42,6 +42,17 @@ public sealed class TemplateLocatorTests : IDisposable
     }
 
     [Fact]
+    public void FindsTheEngineSubmoduleOfAFolderAbove()
+    {
+        // The editor repository: the engine is its engine/ submodule, not a folder the app is inside.
+        var repository = Directory.CreateDirectory(Path.Combine(_directory, "editor")).FullName;
+        var checkout = FakeCheckout(Path.Combine("editor", "engine"));
+        var nested = Directory.CreateDirectory(Path.Combine(repository, "MainframeEngine.Editor", "bin", "Debug", "net11.0")).FullName;
+
+        Assert.Equal(checkout, TemplateLocator.FindEngineCheckout(nested));
+    }
+
+    [Fact]
     public void AFolderWithoutTheTemplateIsNotACheckout()
     {
         var partial = FakeCheckout("partial", withTemplate: false);
@@ -80,7 +91,9 @@ public sealed class TemplateLocatorTests : IDisposable
         var checkout = TemplateLocator.FindEngineCheckout();
         Assert.NotNull(checkout);
         Assert.True(File.Exists(Path.Combine(checkout, "MainframeEngine.slnx")));
-        Assert.StartsWith(checkout, AppContext.BaseDirectory, StringComparison.Ordinal);
+        // The engine/ submodule of this repository, beside the folders the test output is in.
+        Assert.Equal("engine", Path.GetFileName(checkout));
+        Assert.StartsWith(Path.GetDirectoryName(checkout)!, AppContext.BaseDirectory, StringComparison.Ordinal);
 
         var template = TemplateLocator.FindTemplate(checkout);
         Assert.NotNull(template);

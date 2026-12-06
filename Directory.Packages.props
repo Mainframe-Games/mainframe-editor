@@ -1,0 +1,14 @@
+<Project>
+  <!--
+    Central package versions: the engine's (engine/Directory.Packages.props, so the editor builds against exactly the
+    packages the engine pins), then the editor's own. Never put a Version on a PackageReference.
+  -->
+  <Import Project="engine/Directory.Packages.props" />
+
+  <ItemGroup>
+    <!-- Speech recognition for video mode (MainframeEngine.Video). Removed first: older engines still pin them. -->
+    <PackageVersion Remove="Whisper.net;Whisper.net.Runtime" />
+    <PackageVersion Include="Whisper.net" Version="[1.9.1]" />
+    <PackageVersion Include="Whisper.net.Runtime" Version="[1.9.1]" />
+  </ItemGroup>
+</Project>

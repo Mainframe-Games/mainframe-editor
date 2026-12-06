@@ -28,8 +28,8 @@ case "$rid" in
     cp -R "$publish_dir"/. "$app/Contents/MonoBundle/"
     mv "$app/Contents/MonoBundle/$exe" "$app/Contents/MacOS/$exe"
     sed -e "s/@NAME@/Mainframe Editor/g" -e "s/@BUNDLE_ID@/com.mainframegames.editor/g" -e "s/@EXECUTABLE@/$exe/g" \
-      -e "s/@ICON_FILE@/logo.icns/g" -e "s/@VERSION@/${version}/g" "$(dirname "$0")/macos/Info.plist.in" > "$app/Contents/Info.plist"
-    cp "$(dirname "$0")/../docs/images/brand/logo.icns" "$app/Contents/Resources/logo.icns"
+      -e "s/@ICON_FILE@/logo.icns/g" -e "s/@VERSION@/${version}/g" "$(dirname "$0")/../engine/build/macos/Info.plist.in" > "$app/Contents/Info.plist"
+    cp "$(dirname "$0")/../engine/docs/images/brand/logo.icns" "$app/Contents/Resources/logo.icns"
     chmod +x "$app/Contents/MacOS/$exe"
     # The music editor's plugin helper (MainframeEngine.Editor/runtimes/<rid>/native; absent before natives.yml built it):
     # a helper executable, so in Contents/MacOS, where PluginHostClient.Locate looks beside the editor's executable.
@@ -52,7 +52,7 @@ case "$rid" in
     elif command -v codesign >/dev/null; then
       # Inside out (the dylibs and the helper, then the bundle), ad hoc unless MF_SIGN_IDENTITY names a Developer ID;
       # then codesign --verify --deep --strict.
-      bash "$(dirname "$0")/macos/sign-app.sh" "$app" --identity "${MF_SIGN_IDENTITY:--}" ${helper[@]+"${helper[@]}"}
+      bash "$(dirname "$0")/../engine/build/macos/sign-app.sh" "$app" --identity "${MF_SIGN_IDENTITY:--}" ${helper[@]+"${helper[@]}"}
     else
       echo "warning: no codesign (not macOS): $app_name is not signed" >&2
     fi

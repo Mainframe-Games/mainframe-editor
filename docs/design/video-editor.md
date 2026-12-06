@@ -3,11 +3,11 @@
 **Status:** ✅ G20c, G20d and G20.2 built (branch `feature/video-nle`, 2026-11-05): the multi-track timeline editor,
 Cutback's tools on the selected clip, and the polish (volume and fades, transitions, titles, images, speed,
 auto-captions) · **ADRs:**
-[0241](../../memory/decisions/0241-video-mode-nle.md) (the timeline editor), which partly supersedes
-[0191](../../memory/decisions/0191-video-editing-mode.md) (the Cutback port) · **Proposal:**
-[Video NLE](future/video-nle.md) · **Depends on:** [Gameplay recording](recording.md) (the recorder, the `.mfcap.json`
+[0241](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0241-video-mode-nle.md) (the timeline editor), which partly supersedes
+[0191](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0191-video-editing-mode.md) (the Cutback port) · **Proposal:**
+[Video NLE](future/video-nle.md) · **Depends on:** [Gameplay recording](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/recording.md) (the recorder, the `.mfcap.json`
 sidecar, F10), [Editor](editor.md#editor-modes) (modes, undo, file drag), [Song tab](editor.md#song-tab-music-editor)
-(the track-header and canvas-lane pattern), [Audio](audio.md) (`AudioStreamGenerator`) · **Related:**
+(the track-header and canvas-lane pattern), [Audio](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/audio.md) (`AudioStreamGenerator`) · **Related:**
 [Video playback](future/video-playback.md) (G16, games only; not used here), ADR 0190 (ffmpeg as a child process)
 
 ## Purpose
@@ -386,4 +386,4 @@ G20c, built 2026-11-05:
 ## Related docs
 
 - [Video NLE proposal](future/video-nle.md) · [Editor](editor.md#editor-modes) (modes, shortcuts) ·
-  [Gameplay recording](recording.md) · [Audio](audio.md) · [Testing](testing.md)
+  [Gameplay recording](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/recording.md) · [Audio](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/audio.md) · [Testing](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/testing.md)

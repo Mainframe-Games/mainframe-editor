@@ -1,0 +1,19 @@
+<Project>
+  <!-- Shared by every project under Tests/; chains to the repo-wide props first. -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <!--
+      CA1515 (make public types internal): xUnit only discovers public test classes and
+      BenchmarkDotNet only runs public benchmark types, so test assemblies must stay public.
+    -->
+    <NoWarn>$(NoWarn);CA1515</NoWarn>
+    <!--
+      Keep real source paths in CI builds too (ContinuousIntegrationBuild would map them to /_/): tests check
+      [CallerFilePath]-based features against files on disk (the editor Output panel's source links).
+    -->
+    <DeterministicSourcePaths>false</DeterministicSourcePaths>
+  </PropertyGroup>
+</Project>

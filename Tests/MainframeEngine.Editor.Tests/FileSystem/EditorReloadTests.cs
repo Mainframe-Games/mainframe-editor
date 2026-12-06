@@ -24,7 +24,7 @@ public sealed class EditorReloadTests : IDisposable
     {
         var characters = Abs("Assets/Characters");
         Directory.CreateDirectory(characters);
-        var source = Path.Combine(RepositoryRoot(), "Tests", "Assets", "Models", "Character", "character.glb");
+        var source = Path.Combine(RepositoryRoot(), "engine", "Tests", "Assets", "Models", "Character", "character.glb");
         File.Copy(source, Path.Combine(characters, "hero.glb"));
         File.Copy(source + ".mfmeta", Path.Combine(characters, "hero.glb.mfmeta"));
         AssetDatabase.Current = new AssetDatabase(_host.ProjectDirectory);
@@ -46,7 +46,7 @@ public sealed class EditorReloadTests : IDisposable
     private static string RepositoryRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "MainframeEngine.slnx")))
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "MainframeEditor.slnx")))
             dir = dir.Parent;
         return dir?.FullName ?? throw new InvalidOperationException("No repository root above the test output.");
     }

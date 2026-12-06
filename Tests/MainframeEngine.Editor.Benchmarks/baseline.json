@@ -1,0 +1,27 @@
+{
+  "Machine": "macOS 27.0.1 Arm64, 10 cores",
+  "Runtime": ".NET 10.0.13",
+  "Recorded": "2026-10-27",
+  "Benchmarks": [
+    {
+      "Name": "SynthBenchmarks.Block([Patch=init])",
+      "MeanNs": 11805.895,
+      "AllocatedBytes": 0
+    },
+    {
+      "Name": "SynthBenchmarks.Block([Patch=lead])",
+      "MeanNs": 24703.565,
+      "AllocatedBytes": 0
+    },
+    {
+      "Name": "SynthBenchmarks.Block([Patch=supersaw-pad])",
+      "MeanNs": 217909.659,
+      "AllocatedBytes": 0
+    },
+    {
+      "Name": "SynthBenchmarks.Block([Patch=worst-case])",
+      "MeanNs": 1039621.149,
+      "AllocatedBytes": 0
+    }
+  ]
+}

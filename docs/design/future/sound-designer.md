@@ -1,8 +1,8 @@
 # Proposal: ZzFX sounds and the editor sound designer
 
 **Milestone:** [M7 — Audio](../../milestones.md#m7--audio-) follow-up ("Audio preview in the editor") · **Status:**
-✅ done (2026-10-08) — shipped as [Audio](../audio.md) (Synthesis) and [Editor → Audio previews](../editor.md#audio-previews) /
-[Sound designer](../editor.md#sound-designer); ADRs 0143, 0144. Kept as the record · **Depends on:** [Audio](../audio.md), [Editor → Inspector](../editor.md#inspector),
+✅ done (2026-10-08) — shipped as [Audio](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/audio.md) (Synthesis) and [Editor → Audio previews](../editor.md#audio-previews) /
+[Sound designer](../editor.md#sound-designer); ADRs 0143, 0144. Kept as the record · **Depends on:** [Audio](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/audio.md), [Editor → Inspector](../editor.md#inspector),
 [Resource files and custom inspectors](../editor.md#resource-files-and-custom-inspectors) · **Related:**
 [Future: editor](editor.md) ("Editor previews and handles")
 
@@ -178,7 +178,7 @@ every voice start (players and `PlayOneShot`) `AudioServer` multiplies the voice
 
 `MainframeEngine/Src/Audio/Decoding/WavWriter.cs` (the decoders' folder, so the format lives in one place): writes
 interleaved float samples as 16-bit PCM or 32-bit float WAV. It replaces the test helper
-`AudioTestUtil.WriteWav` ([AudioTestUtil.cs:99](../../../Tests/MainframeEngine.Tests/Audio/AudioTestUtil.cs)), which
+`AudioTestUtil.WriteWav` ([AudioTestUtil.cs:99](https://github.com/Mainframe-Games/mainframe-engine/blob/main/Tests/MainframeEngine.Tests/Audio/AudioTestUtil.cs)), which
 then calls it. The designer's Export uses 16-bit PCM, 44.1 kHz mono, which every DAW and tool reads.
 
 ## Editor
@@ -192,7 +192,7 @@ before.
 
 ### Edit mode stays silent
 
-Lifecycle callbacks run in edit mode ([SceneTree.EditMode](../../../MainframeEngine/Src/Scene/SceneTree.cs)), so once
+Lifecycle callbacks run in edit mode ([SceneTree.EditMode](https://github.com/Mainframe-Games/mainframe-engine/blob/main/MainframeEngine/Src/Scene/SceneTree.cs)), so once
 the editor has an `AudioServer`, every `Autoplay` player in an open scene would start in `OnReady`. Rule: **audio nodes
 are inert in edit mode.** `AudioPlayback` (shared by the three players) ignores `Play()` and `Autoplay` while
 `Tree.EditMode` is set, and `AudioListener3D` does not take the listener. The editor plays sounds only through
@@ -311,7 +311,7 @@ Three PRs, each releasable on its own:
    inspector `AudioStream` rows.
 3. **Designer:** `ZzfxStreamInspector`, `ICustomInspector.OnPropertyChanged`, editor tests, the QA step.
 
-Docs, with the PRs: [audio.md](../audio.md) (Synthesis section, key types, `PitchRandomness`),
+Docs, with the PRs: [audio.md](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/audio.md) (Synthesis section, key types, `PitchRandomness`),
 [editor.md](../editor.md) (audio previews, the designer, edit-mode audio rule, `OnPropertyChanged`), an ADR (next
 number) for "ZzFX as the engine's sound generator; randomness as per-play pitch; edit mode is silent", the M7 milestone
 row and [Future: editor](editor.md) (audio preview done), and this proposal's status.

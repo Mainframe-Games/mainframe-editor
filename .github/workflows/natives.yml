@@ -1,0 +1,200 @@
+# Builds and tests the editor's native helper executable `mfplughost` (the music editor's Vorbis encoding, VST3 hosting:
+# MF_PLUGINHOST_VST3 defaults ON, CTest builds and loads the mf_test_plugins.vst3 fixture, which is never shipped; and
+# MIDI input) for every runtime identifier, and checks that the binaries committed under MainframeEngine.Editor/runtimes/
+# match Native/natives.lock. The engine's native libraries (enet, mfrmlui, mfsvg, mfmeshopt) are built in the engine
+# repository's own natives workflow.
+#
+# Refreshing committed binaries: run this workflow, download the `natives-all` artifact, unzip it at the repository
+# root (it contains MainframeEngine.Editor/runtimes/** and the matching Native/natives.lock) and commit. See
+# https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/natives.md.
+name: natives
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "Native/**"
+      - "MainframeEngine.Editor/runtimes/**"
+      - ".gitmodules"
+      - ".github/workflows/natives.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: natives-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: osx-universal
+            os: macos-15
+            rids: "osx-arm64 osx-x64"
+            editor_bins: "mfplughost"
+          - name: win-x64
+            os: windows-latest
+            rids: "win-x64"
+            editor_bins: "mfplughost.exe"
+          - name: linux-x64
+            # Oldest supported runner image: the binaries then only require glibc <= 2.35.
+            os: ubuntu-22.04
+            rids: "linux-x64"
+            editor_bins: "mfplughost"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # Only this repository's own native submodules (Native/PluginHost/external/*): the engine submodule is not part
+      # of the native build.
+      - uses: actions/checkout@v4
+
+      - name: Fetch the native submodules
+        run: git submodule update --init --recursive --depth 1 -- Native/PluginHost/external
+
+      - name: Install Ninja and ALSA headers (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ninja-build libasound2-dev # ALSA: mfplughost MIDI input (RtMidi)
+
+      - name: Install Ninja (macOS)
+        if: runner.os == 'macOS'
+        run: command -v ninja || brew install ninja
+
+      # G15.8: Release optimisation with debug info (-g, /Zi + /DEBUG); "Split symbols" below strips the staged binaries
+      # and keeps the symbols as the native-symbols-<leg> artefact.
+      - name: Configure (macOS, universal arm64 + x86_64)
+        if: runner.os == 'macOS'
+        run: >
+          cmake -S Native -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          "-DCMAKE_C_FLAGS_RELEASE=-O3 -DNDEBUG -g" "-DCMAKE_CXX_FLAGS_RELEASE=-O3 -DNDEBUG -g"
+          "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+
+      - name: Configure (Linux)
+        if: runner.os == 'Linux'
+        run: >
+          cmake -S Native -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          "-DCMAKE_C_FLAGS_RELEASE=-O3 -DNDEBUG -g" "-DCMAKE_CXX_FLAGS_RELEASE=-O3 -DNDEBUG -g"
+
+      # MSVC through the newest installed Visual Studio generator (no third-party dev-shell action needed).
+      # The static CRT (/MT) is set in the CMake files (CMAKE_MSVC_RUNTIME_LIBRARY).
+      - name: Configure (Windows, MSVC x64)
+        if: runner.os == 'Windows'
+        run: >
+          cmake -S Native -B build -A x64
+          "-DCMAKE_C_FLAGS_RELEASE=-O2 -Ob2 -DNDEBUG -Zi" "-DCMAKE_CXX_FLAGS_RELEASE=-O2 -Ob2 -DNDEBUG -Zi"
+          "-DCMAKE_SHARED_LINKER_FLAGS_RELEASE=-DEBUG -OPT:REF -OPT:ICF" "-DCMAKE_EXE_LINKER_FLAGS_RELEASE=-DEBUG -OPT:REF -OPT:ICF"
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Test
+        run: ctest --test-dir build --build-config Release --output-on-failure
+
+      - name: Stage runtimes/<rid>/native
+        run: |
+          set -euo pipefail
+          for rid in ${{ matrix.rids }}; do
+            dest="staging/MainframeEngine.Editor/runtimes/$rid/native"
+            mkdir -p "$dest"
+            for bin in ${{ matrix.editor_bins }}; do
+              found="$(find build -name "$bin" -type f -not -path '*/CMakeFiles/*' | head -n 1)"
+              if [[ -z "$found" ]]; then echo "::error::$bin was not built"; exit 1; fi
+              cp "$found" "$dest/$bin"
+              chmod 755 "$dest/$bin"
+            done
+          done
+          find staging -type f -print0 | xargs -0 ls -l
+
+      - name: Split symbols
+        run: build/split-native-symbols.sh staging build native-symbols
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-symbols-${{ matrix.name }}
+          path: native-symbols/
+          if-no-files-found: warn
+
+      - name: Inspect binaries
+        run: |
+          set -euo pipefail
+          {
+            echo "### ${{ matrix.name }}"
+            echo '```'
+            for f in $(find staging -type f | sort); do
+              echo "$f"
+              case "${{ runner.os }}" in
+                macOS)
+                  lipo -info "$f"
+                  echo "exports: $(nm -gU "$f" -arch arm64 | wc -l) (arm64), $(nm -gU "$f" -arch x86_64 | wc -l) (x86_64)"
+                  otool -L "$f" | tail -n +2
+                  ;;
+                Linux)
+                  echo "exports: $(nm -D --defined-only "$f" | wc -l)"
+                  echo "max GLIBC symbol version: $(objdump -T "$f" | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -n 1)"
+                  readelf -d "$f" | grep NEEDED || true
+                  ;;
+                Windows)
+                  echo "size: $(stat -c %s "$f")"
+                  ;;
+              esac
+            done
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: natives-${{ matrix.name }}
+          path: staging/
+          if-no-files-found: error
+
+  collect:
+    name: collect (natives-all)
+    needs: build
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: natives-*
+          path: downloaded
+
+      - name: Assemble runtimes and lock
+        run: |
+          set -euo pipefail
+          for dir in downloaded/*/; do
+            cp -R "$dir"MainframeEngine.Editor/. MainframeEngine.Editor/
+          done
+          # Every binary in this set was built from this commit's sources: stamp them all as current.
+          Native/natives-lock.sh update --restamp
+          mkdir -p out/MainframeEngine.Editor out/Native
+          cp -R MainframeEngine.Editor/runtimes out/MainframeEngine.Editor/
+          cp Native/natives.lock out/Native/natives.lock
+          find out -type f | sort
+          cat Native/natives.lock
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: natives-all
+          path: out/
+          if-no-files-found: error
+
+  verify-lock:
+    name: verify committed binaries
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      # Windows .exe files are stored in Git LFS; fetch only the committed natives.
+      - name: Fetch the natives from LFS
+        run: git lfs pull --include="MainframeEngine.Editor/runtimes/**"
+
+      - name: Verify Native/natives.lock
+        run: Native/natives-lock.sh verify

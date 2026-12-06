@@ -1,8 +1,8 @@
 # Editor updates — check GitHub Releases, update in place
 
 **Status:** implemented. Engine packages for games without the editor are a separate sub-project
-([distribution via NuGet](distribution-nuget.md)); the release archives are described in
-[Release & versioning](release.md).
+([distribution via NuGet](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/distribution-nuget.md)); the release archives are described in
+[Release & versioning](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/release.md).
 
 ## Problem
 
@@ -46,7 +46,7 @@ or the error.
 application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28`, `User-Agent: MainframeEngine-Editor/X.Y.Z`; 10 s
 timeout; no token — the repository is public). `latest` already excludes drafts and pre-releases; a 404 (no release
 yet) is no update. Editors up to v1.1.x read `mainframe-engine/releases/latest`: the bridge release moved them to the
-editor's own repository ([ADR 0289](../../memory/decisions/0289-editor-and-showcase-repos.md)), and an older editor
+editor's own repository ([ADR 0289](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0289-editor-and-showcase-repos.md)), and an older editor
 that finds an engine release without its build reports "no build for this platform" with a link to the editor's
 releases page. The release is an update when:
 
@@ -136,7 +136,7 @@ through `ProcessStartInfo.ArgumentList`, never a joined string). New options may
 4. **Record** `~/.mainframe/updates/result.json` (`from`, `to`, `ok`, `error`) — before relaunching, so the new editor
    always finds it.
 5. **Relaunch** detached and exit: macOS `open -n "<root>" --args [--project …]` (LaunchServices then shows the app
-   name, as in [ADR 0096](../../memory/decisions/0096-macos-app-name.md)); Windows and Linux start
+   name, as in [ADR 0096](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0096-macos-app-name.md)); Windows and Linux start
    `<root>/MainframeEngine.Editor[.exe]` with the same arguments.
 
 If step 1 or 2 fails, nothing changed: record the error and relaunch the old editor. If step 3 or 5 fails, roll back:
@@ -160,7 +160,7 @@ delete.
 
 ### Install root
 
-- **macOS:** `AppContext.BaseDirectory` is `<X>.app/Contents/MonoBundle/` (the [bundle layout](release.md#macos-bundle-layout);
+- **macOS:** `AppContext.BaseDirectory` is `<X>.app/Contents/MonoBundle/` (the [bundle layout](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/release.md#macos-bundle-layout);
   `<X>.app/Contents/MacOS/` in bundles before it, also accepted); the root is `<X>.app`. The executable the updater starts
   stays `Contents/MacOS/MainframeEngine.Editor`, so an older editor stages and launches a newer one unchanged. A bare executable
   outside a bundle cannot be updated in place.
@@ -246,4 +246,4 @@ fallback.
 
 ## Related docs
 
-[Release & versioning](release.md) · [Editor](editor.md) · [Distribution via NuGet](distribution-nuget.md)
+[Release & versioning](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/release.md) · [Editor](editor.md) · [Distribution via NuGet](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/distribution-nuget.md)

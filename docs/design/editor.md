@@ -20,24 +20,24 @@ just editor Examples/Demo/Assets/Scenes/basic_3d.mfscene   # open one scene (its
 
 On macOS the app is called **Mainframe Editor** (Dock tooltip, bold app menu, Cmd+Tab) in development runs as well as in
 the release `.app`: the build assembles `bin/<cfg>/net11.0/Mainframe Editor.app` and `dotnet run` starts the editor from
-inside it ([release: macOS app name](release.md#macos-app-name)). Launching the bare `bin/…/MainframeEngine.Editor`
+inside it ([release: macOS app name](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/release.md#macos-app-name)). Launching the bare `bin/…/MainframeEngine.Editor`
 still works but shows the executable name.
 
-Decisions: [0080 code-driven editor, edit mode, a SubViewport per tab](../../memory/decisions/0080-editor-code-driven-edit-mode.md) ·
-[0081 one document per panel, data binding, generated inspector](../../memory/decisions/0081-editor-ui-documents-and-binding.md) ·
-[0082 undo/redo](../../memory/decisions/0082-editor-undo-redo.md) ·
-[0083 files before projects, crash safety, close interception](../../memory/decisions/0083-editor-files-projects-and-safety.md) ·
-[0084 brand and window icons](../../memory/decisions/0084-brand-and-window-icons.md) ·
-[0085 Tabler icon atlas](../../memory/decisions/0085-editor-icon-atlas.md) ·
-[0086 `[EditorIcon]` and families](../../memory/decisions/0086-editor-icon-attribute-and-families.md) ·
-[0087 tooltip widget](../../memory/decisions/0087-editor-tooltips.md) ·
-[0088 tree create dialog](../../memory/decisions/0088-editor-create-dialog.md) ·
-[0089 icons over text](../../memory/decisions/0089-editor-icons-over-text.md) ·
-[0096 macOS app name](../../memory/decisions/0096-macos-app-name.md) ·
-[0097 projects and code reload](../../memory/decisions/0097-editor-projects-and-code-reload.md) ·
-[0098 Play pipeline](../../memory/decisions/0098-editor-play-pipeline.md) ·
-[0099 FileSystem panel and reference fix-ups](../../memory/decisions/0099-filesystem-panel-and-reference-fixups.md) ·
-[0101 E5 polish](../../memory/decisions/0101-editor-polish-e5.md).
+Decisions: [0080 code-driven editor, edit mode, a SubViewport per tab](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0080-editor-code-driven-edit-mode.md) ·
+[0081 one document per panel, data binding, generated inspector](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0081-editor-ui-documents-and-binding.md) ·
+[0082 undo/redo](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0082-editor-undo-redo.md) ·
+[0083 files before projects, crash safety, close interception](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0083-editor-files-projects-and-safety.md) ·
+[0084 brand and window icons](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0084-brand-and-window-icons.md) ·
+[0085 Tabler icon atlas](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0085-editor-icon-atlas.md) ·
+[0086 `[EditorIcon]` and families](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0086-editor-icon-attribute-and-families.md) ·
+[0087 tooltip widget](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0087-editor-tooltips.md) ·
+[0088 tree create dialog](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0088-editor-create-dialog.md) ·
+[0089 icons over text](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0089-editor-icons-over-text.md) ·
+[0096 macOS app name](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0096-macos-app-name.md) ·
+[0097 projects and code reload](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0097-editor-projects-and-code-reload.md) ·
+[0098 Play pipeline](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0098-editor-play-pipeline.md) ·
+[0099 FileSystem panel and reference fix-ups](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0099-filesystem-panel-and-reference-fixups.md) ·
+[0101 E5 polish](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0101-editor-polish-e5.md).
 
 ## Structure
 
@@ -74,7 +74,7 @@ flowchart TB
 | `PlayService`, `PlayController`, `GameBuilder`, `GameLauncher` | [Play/](../../MainframeEngine.Editor/Src/Play/) | Build, launch, track and control game instances |
 | `ProjectFileSystem`, `FileOperations`, `ReferenceFixer`, `Trash`, `ThumbnailCache` | [FileSystem/](../../MainframeEngine.Editor/Src/FileSystem/) | The FileSystem panel's model and file operations |
 | `EditorSettings`, `CodeEditorLauncher`, `EditorTheme` | [Settings/](../../MainframeEngine.Editor/Src/Settings/) | Editor preferences, the external code editor, the accent overlay |
-| `ProcessRunner` | [Tools/](../../MainframeEngine.Editor/Src/Tools/) | Child processes (`dotnet`) with line callbacks, timeout and a clean MSBuild environment; returns at exit even while MSBuild nodes it started hold the output open |
+| `ProcessRunner` | [Export/ProcessRunner.cs](https://github.com/Mainframe-Games/mainframe-engine/blob/main/Tools/MainframeEngine.Export/ProcessRunner.cs) (engine) | Child processes (`dotnet`) with line callbacks, timeout and a clean MSBuild environment; returns at exit even while MSBuild nodes it started hold the output open |
 | Panels and dialogs | [UI/](../../MainframeEngine.Editor/Src/UI/) | One `EditorDocument` (a `UiDocument`) per RML file in [Assets/Editor](../../MainframeEngine.Editor/Assets/Editor/) |
 
 ## Edit mode and edited worlds
@@ -113,18 +113,18 @@ flowchart TB
 | Panel | Document | What it does |
 |---|---|---|
 | Menu bar | `menubar.rml` | The C3 logo mark (About), File (New/Open Scene, New/Open Project, Project Manager, Save, Save As, Export…, Close, Quit), Edit (Undo/Redo with the action names, Undo History, Add Node, Instance Scene, Rename, Duplicate, Delete), View (frame, axis views, reset, 2D/3D view, grid, Switch to Video Mode), Project (Project Settings, Open User Data Folder, Build & Reload Code, Reload Code, Editor Settings, Close Project), Run (Play, Play Scene, Play and Record / Start Recording / Stop Recording, Run Another Instance, Pause/Resume, Reload Scene in Game, Stop), Help (Documentation, shortcuts, Check for Updates…, about) — every item with a leading icon and its shortcut; the scene's icon and name and an unsaved dot on the right. Video mode has its own tables: File, Edit, View, Video, Help ([Editor modes](#editor-modes)) |
-| Toolbar | `toolbar.rml` | Icon tool buttons with tooltips: Select/Move/Rotate/Scale (Q/W/E/R), Global/Local (T, the icon switches world/cube), Pivot (median `point`, active `target`, individual `circles`; click cycles), Snap (Y) + move step, Frame (F), Grid (G), Preview Post-Processing (sparkles), Visible Navigation (route); Simulate (Alt+F6, `atom`; `player-stop` while it runs) and Pause Simulation; the play group — Play (F5), Play Scene (F6), Play and Record (F10, a red `point-filled` icon that is highlighted red (dark red fill, red border, white icon) while recording; its tooltip names what F10 does now), Pause (F7), Stop (F8), Build & Reload (Ctrl+Shift+B), Open User Data Folder (folder-user) — with a chip per running instance (status icon, label; click for its menu) and a build/reload/recording status (a red dot and `REC m:ss` while recording, `Saving recording…` while the file is finalised); on the right the Game\|Video mode toggle, Documentation (book, F1: the [docs site](docs-site.md) in the browser), the update badge and the fps / frame-time readout. Video mode swaps the left groups for the video toolbar ([Editor modes](#editor-modes)) |
+| Toolbar | `toolbar.rml` | Icon tool buttons with tooltips: Select/Move/Rotate/Scale (Q/W/E/R), Global/Local (T, the icon switches world/cube), Pivot (median `point`, active `target`, individual `circles`; click cycles), Snap (Y) + move step, Frame (F), Grid (G), Preview Post-Processing (sparkles), Visible Navigation (route); Simulate (Alt+F6, `atom`; `player-stop` while it runs) and Pause Simulation; the play group — Play (F5), Play Scene (F6), Play and Record (F10, a red `point-filled` icon that is highlighted red (dark red fill, red border, white icon) while recording; its tooltip names what F10 does now), Pause (F7), Stop (F8), Build & Reload (Ctrl+Shift+B), Open User Data Folder (folder-user) — with a chip per running instance (status icon, label; click for its menu) and a build/reload/recording status (a red dot and `REC m:ss` while recording, `Saving recording…` while the file is finalised); on the right the Game\|Video mode toggle, Documentation (book, F1: the [docs site](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/docs-site.md) in the browser), the update badge and the fps / frame-time readout. Video mode swaps the left groups for the video toolbar ([Editor modes](#editor-modes)) |
 | Scene tree | `scene_tree.rml` | The hierarchy with a type icon tinted by family per row (name and type in its tooltip); badges for configuration warnings (`NodeWarnings`), instanced sub-scenes (their insides are not listed) and scripts (game types; tool scripts); a lock (shown on hover, amber when locked: the viewport cannot pick, box-select or move the node; undoable) and an eye toggling `Visible` (undoable); expand/collapse, click / Cmd+click / Shift+click, drag onto a row's middle to reparent or onto its top/bottom edge to reorder (global transform kept), double-click/F2 rename, right-click menu with icons (add child, instance scene, rename, duplicate, move up/down, delete); Add/Instance as header icon buttons |
 | Viewport | `viewport.rml` | Scene tabs (the root node's icon, title with `*` when dirty, file path tooltip, close ×, +), the 3D view, the view's mode with an icon in the corner, an empty-state hint |
 | Inspector | `inspector.rml` | Header with the type's icon and family-coloured name (doc summary and base chain in its tooltip), editable name, Properties / Signals tabs, custom-inspector header, collapsible sections per declaring type (its icon) / `[ExportGroup]`, one row per `[Export]` with an icon before its name and a tooltip (below); also edits resource files ([Resource files](#resource-files-and-custom-inspectors)) |
 | Output | `output.rml` | Engine `Log` messages (`OutputLog` is an `ILogSink`): level icon, time, category icon (subsystem; name in the tooltip), text, ×N for folded repeats, a link to the logging source line (opens `MAINFRAME_CODE_EDITOR`, VS Code or the system app). Header: per-level toggles with counts, filter field, Collapse Duplicates, Follow, Copy, Clear (filters and toggles persisted) |
-| Profiler | `profiler.rml` | The bottom dock's second tab (G10, [Profiler → Editor Profiler tab](profiler.md#editor-profiler-tab)): source picker (each running game, or the editor itself), Record, Pause, Clear, GPU zones, spike threshold and auto-freeze, Save / Open trace; a 240-bar frame graph, a timeline of the selection (Main, other threads, GPU), the scope table and the frame's counters |
-| Animation | `animation.rml` | The bottom dock's contextual Animation tab while an `AnimationPlayer` is selected or pinned (G1a, [Animation and skinning → Animation panel](animation.md#animation-panel)): transport, animation picker and library actions, length, loop, snap, method and audio tracks, zoom, pin; the track list, the timeline canvas (keys, rubber band, playhead) and the selected key's row. The inspector shows `key` buttons on animatable rows while it edits |
+| Profiler | `profiler.rml` | The bottom dock's second tab (G10, [Profiler → Editor Profiler tab](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/profiler.md#editor-profiler-tab)): source picker (each running game, or the editor itself), Record, Pause, Clear, GPU zones, spike threshold and auto-freeze, Save / Open trace; a 240-bar frame graph, a timeline of the selection (Main, other threads, GPU), the scope table and the frame's counters |
+| Animation | `animation.rml` | The bottom dock's contextual Animation tab while an `AnimationPlayer` is selected or pinned (G1a, [Animation and skinning → Animation panel](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/animation.md#animation-panel)): transport, animation picker and library actions, length, loop, snap, method and audio tracks, zoom, pin; the track list, the timeline canvas (keys, rubber band, playhead) and the selected key's row. The inspector shows `key` buttons on animatable rows while it edits |
 | File system | `filesystem.rml` | The project's files (Simplified: Assets and Scripts; or the whole folder) as a tree, list or thumbnail grid ([FileSystem panel](#filesystem-panel)) |
 | Splitters | `splitters.rml` | Four drag handles (left dock, right dock, output, scene tree / file system) |
 | Project Manager, New Project | `project_manager.rml`, `new_project.rml` | Layer 40 above the panels ([Projects](#projects)) |
 | Settings dialogs | `project_settings.rml`, `editor_settings.rml`, `connect_signal.rml` | Project Settings, Editor Settings, Connect Signal |
-| Dialogs | `tree_picker.rml`, `file_picker.rml`, `list_picker.rml`, `message.rml`, `popup_menu.rml`, `sheet_slicer.rml` | The create dialog (Add Node, New Resource, Instance Scene; below), modal file picker with file-type icons (open/save/folder, filters, Home/Project/Content places, overwrite confirmation), searchable list (node paths), message box / prompt with a title icon, popup menus, Select Frames (sprite sheet slicing, [Animated sprites](animated-sprites.md#editor)) |
+| Dialogs | `tree_picker.rml`, `file_picker.rml`, `list_picker.rml`, `message.rml`, `popup_menu.rml`, `sheet_slicer.rml` | The create dialog (Add Node, New Resource, Instance Scene; below), modal file picker with file-type icons (open/save/folder, filters, Home/Project/Content places, overwrite confirmation), searchable list (node paths), message box / prompt with a title icon, popup menus, Select Frames (sprite sheet slicing, [Animated sprites](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/animated-sprites.md#editor)) |
 | Tooltips | `tooltip.rml` | Its own layer above the dialogs ([Tooltips](#tooltips)) |
 | Splash / loading window | `splash.rml` | Logo, "Mainframe Editor", "vX.Y.Z", status line, progress bar on the brand navy; shown while the editor starts, then fades. It never outlasts the loading, except a 1 s minimum on the very first launch. Opening a project or a scene shows it as the [loading window](#loading-window): the job's title, its step, a detail line, the elapsed time and Cancel (a panel over the dimmed editor once the editor is up) |
 
@@ -132,7 +132,7 @@ flowchart TB
   the shared widget library's controls; all sizes in dp. The editor is a desktop tool: its UI server keeps
   `UiScaling.ConstantPixelSize` and every editor layer (panels, dialogs, project manager, tooltips, splash) is pinned to
   `UiScaleMode.Dpi`, so panels follow the display's scale, never the window size or a game project's `ui` setting
-  ([Game UI → Scaling](game-ui.md#scaling), ADR 0181).
+  ([Game UI → Scaling](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/game-ui.md#scaling), ADR 0181).
 - **Layout**: `EditorLayout` computes every panel rectangle from the window size and the persisted sizes (left/right
   dock widths, output height, scene tree share), clamped to minimums; each document body is positioned in dp. Sizes,
   the window size and the output filter persist in **`~/.mainframe/editor_layout.json`** (user profile on every OS,
@@ -144,14 +144,14 @@ flowchart TB
   adds the contextual **Animation** tab (`AnimationPanel`, `animation.rml`) while an `AnimationPlayer` is selected or
   pinned; its edits are `AnimationEditAction`/`AnimationLibraryAction` steps in the scene's history.
 - **Lists are data-bound** (no work on idle frames); the inspector is generated RML updated in place (see below).
-- The F12 developer overlay ([Developer overlay](dev-overlay.md)) is off by default in the editor; F9 opens the RmlUi debugger (F8 is Stop, as in Godot).
+- The F12 developer overlay ([Developer overlay](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/dev-overlay.md)) is off by default in the editor; F9 opens the RmlUi debugger (F8 is Stop, as in Godot).
 
 ### Keyboard shortcuts
 
 Cmd (macOS) or Ctrl: N new · O open · S save · Shift+S save as · W close tab · Q quit · Z undo · Shift+Z / Y redo ·
 D duplicate · A add node · Shift+A instance scene · Up/Down move in tree · Shift+B build & reload · Shift+E File ›
 Export. Plain keys:
-Delete/Backspace delete, F1 documentation (the [docs site](docs-site.md) in the browser), F2 rename, F frame, G grid,
+Delete/Backspace delete, F1 documentation (the [docs site](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/docs-site.md) in the browser), F2 rename, F frame, G grid,
 Q/W/E/R tool, T local/global, Y snap, 1/3/7 front/right/top, F5 play (Shift+F5 another instance), F6 play the open
 scene, Alt+F6 simulate / stop ([Simulate](#simulate)), F7 pause/resume, F8 stop, F9 RmlUi debugger, F10 play and record
 (start/stop recording). Shortcuts are
@@ -258,7 +258,7 @@ Also: `icon-dir` (folders, `#e8c15a`), `icon-missing` (types not loaded, red), `
 level tints `icon-info`/`icon-warn`/`icon-error`/`icon-debug`. The colours are Godot's family hues lightened to read on
 the `#1f2128` panels; selected rows keep the tint.
 
-- **Atlas** ([0085](../../memory/decisions/0085-editor-icon-atlas.md)): [Tabler icons](https://tabler.io/icons) (MIT,
+- **Atlas** ([0085](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0085-editor-icon-atlas.md)): [Tabler icons](https://tabler.io/icons) (MIT,
   outline; `name-filled` for filled ones). [`Assets/icons/icons.txt`](../../MainframeEngine.Editor/Assets/icons/icons.txt)
   lists the icons the editor uses; only their SVGs are vendored (`MainframeEngine.Editor/Icons/tabler`).
   `just editor-icons` ([make_atlas.py](../../build/editor-icons/make_atlas.py), needs Inkscape) renders one sheet SVG
@@ -268,7 +268,7 @@ the `#1f2128` panels; selected rows keep the tint.
   never need Inkscape. New name: add it to `icons.txt`, run `just editor-icons-fetch` (vendors the SVG from the npm
   package) and commit. Every RML document links `/Assets/icons/icons.rcss` before `theme.rcss`; tinting is RCSS
   `image-color`.
-- **Types** ([0086](../../memory/decisions/0086-editor-icon-attribute-and-families.md)): `[EditorIcon("name", Family =
+- **Types** ([0086](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0086-editor-icon-attribute-and-families.md)): `[EditorIcon("name", Family =
   …)]` on a node or resource type (engine or game), recorded by the generator in `NodeTypeInfo.Icon/IconFamily`.
   **`EditorIcons`** resolves the nearest base type that declares one (and the nearest family), caches the result weakly
   per type (game types unload) and resets on `TypeRegistry.Changed`: `For(Type|Node)`, `Family(Type)` (`icon-3d` …),
@@ -291,7 +291,7 @@ the `#1f2128` panels; selected rows keep the tint.
 
 ### Tooltips
 
-`TooltipOverlay` ([0087](../../memory/decisions/0087-editor-tooltips.md)) is a document on its own UI layer (90: above
+`TooltipOverlay` ([0087](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0087-editor-tooltips.md)) is a document on its own UI layer (90: above
 the dialogs, below the splash) whose body never takes the mouse. Any element of an editor document — or its nearest
 ancestor — with `data-tooltip` shows a tooltip after **0.5 s** of hovering, or the same delay after it gets keyboard
 focus (`:focus-visible`). Text format: `Title (Shortcut) — description`, further lines after `\n`: a bold title, the
@@ -302,7 +302,7 @@ dialog and panel layers and compares handles: idle frames allocate nothing.
 
 ### Create dialog
 
-`TreePickerDialog` ([0088](../../memory/decisions/0088-editor-create-dialog.md)) serves **Add Node**, the inspector's
+`TreePickerDialog` ([0088](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0088-editor-create-dialog.md)) serves **Add Node**, the inspector's
 **New** resource button and **Instance Scene** (`PickerSources`: registered node types, the resource types a slot
 accepts, the project's `.mfscene` files as a folder tree with Browse… for others). The entries form a tree
 (`PickerTree`: inheritance, abstract types as italic structure-only rows; game types under their engine base with their
@@ -353,7 +353,7 @@ comes from the value type and the `[Export]` hints:
   header RML (elements with `data-action` call back), hide generated rows and act through the scene's history. The
   editor's own `MissingNodeInspector` explains missing types, `AudioBusLayoutInspector` edits bus layouts,
   `LightProbeVolumeInspector` shows a probe volume's bake state with a Bake Lighting button (ADR 0170), and
-  `Tree3DInspector` a tree's preset, seed, style, LOD table, Bake and Bake Variants ([Procedural trees → Inspector](procedural-trees.md#inspector)). They are
+  `Tree3DInspector` a tree's preset, seed, style, LOD table, Bake and Bake Variants ([Procedural trees → Inspector](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/procedural-trees.md#inspector)). They are
   found in loaded assemblies that reference the editor, game assemblies included
   ([Resource files and custom inspectors](#resource-files-and-custom-inspectors)).
 
@@ -420,30 +420,30 @@ nodes, duplicates, instanced scenes), `RemoveNodeAction`, `ReparentAction`, `Ren
   from the accumulated screen angle around the pivot; local or global axes (scale is always local). Drawn into the view's
   `OverlayGizmos` (no depth test): 3-point anti-aliased shafts and rings, solid shaded cones and cubes, a centre disc,
   rings with faded far halves and a sector showing the turn while dragging; hovered handles wider and lighter, the
-  dragged one yellow with the others faded ([Gizmos](gizmos.md)).
+  dragged one yellow with the others faded ([Gizmos](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/gizmos.md)).
 - **Editor-only visuals** (never saved): `Grid3D` (the analytic style: anti-aliased minor and major lines that follow the
-  zoom, [Scene grid](scene-grid.md#analytic-style)), orange selection boxes (mesh bounds) or crosses, scene icons for
+  zoom, [Scene grid](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/scene-grid.md#analytic-style)), orange selection boxes (mesh bounds) or crosses, scene icons for
   lights, cameras and audio nodes (SVG badges ringed in the light's colour, on top) with each light's direction, cone and
-  (selected) range, camera frusta and audio range spheres as anti-aliased lines ([Gizmos → Scene icons](gizmos.md#scene-icons)), collision shapes and joints
+  (selected) range, camera frusta and audio range spheres as anti-aliased lines ([Gizmos → Scene icons](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/gizmos.md#scene-icons)), collision shapes and joints
   (physics debug draw; edit-mode joints are grey at their nodes). The **selected joint** (ADR 0211) is drawn on top in
   the selection colour (`Joint3D/Joint2D.DrawDebug`: axis, limits, current angle or position) with a line to each body
-  its paths name, or a red marker for a path that names none ([Physics joints](physics-joints.md#debug-draw-and-editor)).
+  its paths name, or a red marker for a path that names none ([Physics joints](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/physics-joints.md#debug-draw-and-editor)).
 - **Visible Navigation** (toolbar `route` button after Preview Post-Processing and View menu, `view.navigation`; on by
   default like collision shapes, G3a): `ViewportController.NavigationVisible`, applied every frame to the editor tree's
   `NavigationServer2D.DebugDrawEnabled`, draws the edited scenes' navigation grids (outline, cells, solid and dashed
   weighted cells) and agent paths and targets. A selected `NavigationAgent2D` draws its `TargetDesiredDistance` and
-  `PathDesiredDistance` circles around its body and a line to its target ([Navigation → Editor](navigation.md#editor)).
+  `PathDesiredDistance` circles around its body and a line to its target ([Navigation → Editor](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/navigation.md#editor)).
 - **Debug views** (View menu; G8e.1, ADR 0275): **Indirect Light Only** (`view.debug.indirect`, `sun-low`: the scene
   without its lights, only the sky, the light probes and the AO), **Ambient Occlusion** (`view.debug.ao`) and **Motion
   Vectors** (`view.debug.velocity`), one at a time (the active one shows a `check` and turns off when chosen again):
   `ViewportController.DebugView` → the scene's `SubViewport.DebugView`; the last two need Preview Post-Processing.
   **Show Light Probes** (`view.probes`, `bulb`): `LightProbeOverlay` draws the baked probes near the camera as crosses,
-  brightness = sky visibility, tint = bounce ([Lighting → Debugging the probes](lighting.md#debugging-the-probes)).
+  brightness = sky visibility, tint = bounce ([Lighting → Debugging the probes](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/lighting.md#debugging-the-probes)).
 - **Preview Post-Processing** (toolbar `sparkles` button and View menu, `view.post`; on by default; ADR 0169): the 3D view
   runs the edited world's post-processing (`SubViewport.PostProcessing`): its `WorldEnvironment`'s profile and lens with
   the open project's `rendering.antiAliasing`, `taaSharpness` and `exposure`, as the game shows them (TAA, SSAO, auto
   exposure, glow, shafts, grade, depth of field, film). The grid, gizmos, icons and selection boxes are drawn after the
-  effects (neither graded, blurred nor jittered: [Post-processing → Sub-viewports](post-processing.md#sub-viewports)); 2D
+  effects (neither graded, blurred nor jittered: [Post-processing → Sub-viewports](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/post-processing.md#sub-viewports)); 2D
   tabs have none. Off: the engine tonemap alone (faster on a large view). Auto exposure adapts over time in the view, as
   in the game.
 - **View resolution** (Editor Settings › 3D view, `EditorSettings.ViewResolution`; Auto by default): the 3D view
@@ -462,7 +462,7 @@ nodes, duplicates, instanced scenes), `RemoveNodeAction`, `ReparentAction`, `Ren
 ### 2D view
 
 Scenes whose root is a `Node2D` open in an **orthographic view of the z = 0 plane** in pixels (y down, as in Godot; seen from −Z); View › 2D View /
-3D View switches any tab ([0101](../../memory/decisions/0101-editor-polish-e5.md)). Middle or right drag (or Alt+left)
+3D View switches any tab ([0101](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0101-editor-polish-e5.md)). Middle or right drag (or Alt+left)
 pans, the wheel zooms around the mouse, F frames the selection. A pixel grid (power-of-two steps at least 16 screen
 pixels apart, every 8th brighter, coloured axes; anti-aliased gizmo lines 1, 1.5 and 2 points wide), Node2D markers, collision shape outlines and Camera2D frames are
 drawn. Picking is on the CPU (rectangle and circle shapes, then node origins, then painted cells of `TileMapLayer`s,
@@ -472,12 +472,12 @@ the view (select, paint, line, rect, bucket, picker, eraser; random scatter, fli
 grid), the left button paints and the right button erases with the tool (one undo entry per stroke), a ghost of the
 brush follows the mouse, Godot's tile keys win over E/R only while a paint tool is active, and the contextual
 **TileMap** (palette) and **TileSet** (sources, tiles, tile data, collision) bottom tabs appear: [Tile maps →
-Editor](tile-maps.md#editor).
+Editor](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/tile-maps.md#editor).
 **Paths** (G13, ADR 0242): every `Path2D` draws its baked curve (its `DebugColor`, the selection colour when selected).
 While the selection is a `Path2D`, the curve bar takes the paint bar's place (Select Points, Add, Insert, Delete; Close,
 Reverse, Smooth) and the view edits its curve: drag points and mirrored tangent handles (Shift breaks the mirror),
 Cmd/Ctrl+click adds, Cmd/Ctrl+drag a point pulls new handles, Insert splits a segment without changing its shape, a
-right click or Delete removes a point; one undo entry per gesture (`CurveEditor`, [Paths → Editor](paths.md#editor)).
+right click or Delete removes a point; one undo entry per gesture (`CurveEditor`, [Paths → Editor](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/paths.md#editor)).
 A `Path2D` or `Path3D` made with Add Node starts with an inline curve. In 3D views a selected `Path3D` gets the same
 bar plus Tilt Handles (the selected point's tilt ring), Snap to Ground with a Height Above, and Fit to Ground (G13.6);
 points drag in the plane facing the camera, Alt+drag moves one up and down.
@@ -488,8 +488,8 @@ the canvas renderer (sprites, Spine, custom drawing, shaders) with the editor's 
 
 ## Viewport tools
 
-G7 ([0213](../../memory/decisions/0213-viewport-tools-gizmo-resources-handles.md),
-[0214](../../memory/decisions/0214-box-selection-lock-and-simulate.md)): the gizmo moves several nodes, inline resources
+G7 ([0213](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0213-viewport-tools-gizmo-resources-handles.md),
+[0214](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0214-box-selection-lock-and-simulate.md)): the gizmo moves several nodes, inline resources
 become files and back, ranges are dragged in the view, a rectangle selects, nodes can be locked, and Simulate runs
 physics and scripts without leaving the editor.
 
@@ -556,7 +556,7 @@ label text is built only on mouse moves while hovering or dragging).
 | `AudioPlayer3D` | Unit size on an inner circle; Max distance on the range sphere, hollow at 2 × unit size while 0 ("Max Distance: unlimited — drag to set"); unit size ≤ max distance |
 | `AudioPlayer2D` | Max distance: a circle with a handle on +X |
 | `PointLight2D` | Texture scale: the texture rectangle's right edge, along the node's +X (only with a texture) |
-| Joints, `PhysicalBone3D` | Limits: hinge and 2D pin angles on an arc, slider/wheel translations, cone-twist spans, distance lengths ([Physics joints → Limit handles](physics-joints.md#limit-handles)) |
+| Joints, `PhysicalBone3D` | Limits: hinge and 2D pin angles on an arc, slider/wheel translations, cone-twist spans, distance lengths ([Physics joints → Limit handles](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/physics-joints.md#limit-handles)) |
 
 **API** (`MainframeEngine.Editor/Src/Viewport/Handles/`; the handle half of Godot's `EditorNode3DGizmoPlugin` — commit and
 cancel are the editor's):
@@ -601,7 +601,7 @@ box, an arrow along −Y, and a handle on the +X, +Y and +Z faces that sets that
 
 `UiMarker3D` (G11) has a map-pin scene icon (`Assets/gizmos/marker.svg`) drawn at the marker's point (`WorldOffset` above
 the node) with a dashed line down to the node; the badge picks and box-selects there. `Label3D` draws and picks like a
-mesh ([World-space UI](world-space-ui.md#editor)). `UiPanel3D` renders in the view once per document load; its inspector's
+mesh ([World-space UI](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/world-space-ui.md#editor)). `UiPanel3D` renders in the view once per document load; its inspector's
 icon button "Open document in UI preview" opens its first document's [UI preview](#ui-preview) at the panel's
 `Resolution` (`UiPreview.FixedSize`, centred in the view area).
 
@@ -667,15 +667,15 @@ script changed are listed in Output on Stop.
 | 3D and 2D physics of the copy's spaces only: bodies, areas, signals, `MoveAndSlide` | Audio (edit mode is silent: players advance silently) |
 | Timers, tweens, deferred calls, `QueueFree`; Spine, particles, `AnimationPlayer` | Networking (`MultiplayerApi` refuses Host/Connect with a warning), Steam, autoloads, the game's cameras and UI layers |
 
-The engine side is `SubViewport.Simulation` ([Scene graph & nodes](scene-graph-and-nodes.md#simulation-in-edit-mode)).
+The engine side is `SubViewport.Simulation` ([Scene graph & nodes](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/scene-graph-and-nodes.md#simulation-in-edit-mode)).
 Stepping one physics frame while paused is not offered yet (0214).
 
 ![Simulating the Demo's Physics 3D scene: the dropper's crates stacked in the view, the pusher's inspector live and read-only](../images/editor-simulate.png)
 
 ### Viewport tool API
 
-[ADR 0270](../../memory/decisions/0270-viewport-tool-api.md): a tool that takes over the 3D view while one node of its
-type is the only selection (Godot's `EditorPlugin._handles` / `_forward_3d_gui_input`). The [Terrain dock](terrain.md#editing)
+[ADR 0270](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0270-viewport-tool-api.md): a tool that takes over the 3D view while one node of its
+type is the only selection (Godot's `EditorPlugin._handles` / `_forward_3d_gui_input`). The [Terrain dock](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/terrain.md#editing)
 is the first; the river tool (G8c.4) and game plugins use the same API (`MainframeEngine.Editor/Src/Viewport/Tools/`).
 
 ```csharp
@@ -714,8 +714,8 @@ public sealed partial class TerrainEditorTool : IEditorViewportTool
 
 ## Projects
 
-([0097](../../memory/decisions/0097-editor-projects-and-code-reload.md)) The editor works on a game project: a folder
-with `project.mfproj` and the `mfgame` template's C# projects ([Project & game host](project-and-gamehost.md)).
+([0097](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0097-editor-projects-and-code-reload.md)) The editor works on a game project: a folder
+with `project.mfproj` and the `mfgame` template's C# projects ([Project & game host](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/project-and-gamehost.md)).
 
 - **Start-up**: a project argument (folder or `project.mfproj`, or `--project <dir>`) opens it; a scene argument opens
   that scene and makes its project current; neither (or `--project-manager`) shows the **Project Manager**.
@@ -730,7 +730,7 @@ with `project.mfproj` and the `mfgame` template's C# projects ([Project & game h
   **Rename and Open** or **Cancel** next (`EditorCommands.AfterFileExtensionCheck`, after the `Content/` check).
   `FileExtensionMigration` renames those files (one whose new name is taken stays, with a warning) and rewrites the
   scene, resource, music, song and probe-data names in the same text files as the `Content/` migration. Cancel leaves the
-  project closed. See [File extensions](asset-pipeline.md#file-extensions).
+  project closed. See [File extensions](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/asset-pipeline.md#file-extensions).
 - **Project Manager** (`project_manager.rml`, UI layer 40): the recent projects (`~/.mainframe/recent_projects.json`,
   newest first; a missing folder is flagged and can be removed from the list); icon buttons with tooltips on the right of the header for New Project, Open Project (also File › Open Project: a file picker that lists and accepts only `.mfproj` files, never a folder, and opens the project of a `project.mfproj`) and Download Example (a menu: Mainframe Demo, Forest Demo); and a side panel with Open, Remove from List and the
   **.NET SDK check** (`DotnetSdk`: a .NET 11 or newer SDK is required; without one, a link to the download page).
@@ -772,7 +772,7 @@ with `project.mfproj` and the `mfgame` template's C# projects ([Project & game h
   - otherwise the copy published next to the editor (`Templates/mfgame`, `MainframeEngine.Editor.csproj`), with the
     checkout the editor runs from as the fallback in development.
 - **Download Demo** (`download_demo.rml`, `DownloadDemoDialog`; the Project Manager's Download Example menu, one item per
-  `ExampleProject`): fetches the [Demo](demo.md) or the Forest for the engine version the editor was built against and opens it. Below, the Demo
+  `ExampleProject`): fetches the [Demo](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/demo.md) or the Forest for the engine version the editor was built against and opens it. Below, the Demo
   stands for either: the Forest's asset and folder are `MainframeEngine.Forest` (`ExampleProject.AssetName`). The location (default `~/MainframeProjects`, created when
   missing) and the engine checkout (found above the editor, or `MAINFRAME_ENGINE_PATH`; without one Download stays
   disabled with the same explanation as New Project) are validated as you type; the demo goes to
@@ -806,7 +806,7 @@ with `project.mfproj` and the `mfgame` template's C# projects ([Project & game h
   group and a lock icon toggle for actions players cannot rebind), Physics 3D/2D, Audio, Localization,
   Rendering, UI (scale mode, reference resolution, match width or height, min/max scale; ADR 0181), Saves (below), Autoloads, Steamworks (App ID, Demo App ID, run outside Steam in development, relaunch through Steam). Each edit is undoable (the dialog's own history, Ctrl+Z inside it); invalid values are refused
   with a message; Save writes the file atomically and applies it to the session.
-- **Saves page** (`saves` and `userDataName`, [Project & game host](project-and-gamehost.md#save-games)): User Data
+- **Saves page** (`saves` and `userDataName`, [Project & game host](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/project-and-gamehost.md#save-games)): User Data
   Name (its tooltip says why to set it once: renaming the project or its window title then keeps players' saves and
   settings; empty uses the name), the resolved User Data Folder (read-only, follows the edit) with an Open User Data
   Folder icon button, Max Save Size in MiB (`maxBytes`, above 0 and at most 2047), Backups (0–16), Compression
@@ -819,7 +819,7 @@ with `project.mfproj` and the `mfgame` template's C# projects ([Project & game h
 
 ### Loading window
 
-([0238](../../memory/decisions/0238-editor-async-loading.md)) Opening a project (start-up, Project Manager, Open
+([0238](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0238-editor-async-loading.md)) Opening a project (start-up, Project Manager, Open
 Project) or a scene (FileSystem panel, File › Open, a start scene) is a job of `EditorLoader` (`Workspace.Loader`,
 [EditorLoader.cs](../../MainframeEngine.Editor/Src/Projects/EditorLoader.cs)) and never blocks the main loop for long,
 so the window keeps answering the OS (Mutter's "not responding" dialog asks after 5 s):
@@ -832,7 +832,7 @@ so the window keeps answering the OS (Mutter's "not responding" dialog asks afte
   ("112 / 274 textures", "40 objects to upload", the scene file) and the elapsed seconds. The log line at the end gives
   the job's duration and its **longest frame** (`Loader.LastJob`; QA's `state` prints it).
 - **Scenes open asynchronously** through `EditorSession.OpenAsync` → `SceneTree.InstantiateSceneAsync` (engine,
-  [Scene serialization](scene-serialization.md#asynchronous-loading-adr-0183)): a worker reads and instantiates the scene
+  [Scene serialization](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/scene-serialization.md#asynchronous-loading-adr-0183)): a worker reads and instantiates the scene
   and runs its `[Tool]` loadables in edit mode (the Forest's valley), textures decode on the pool; the scene then enters a
   new tab, which becomes active and warms up behind the window (`SceneLoadOptions.PaceWarmUp`: GPU resources spread over
   frames, late textures decoded on the pool) until the load completes. The synchronous `EditorSession.Open` stays for tests, code reload, recovery and
@@ -851,8 +851,8 @@ so the window keeps answering the OS (Mutter's "not responding" dialog asks afte
 
 ## Play
 
-([0098](../../memory/decisions/0098-editor-play-pipeline.md)) Games run **out of process**, connected over the editor
-link ([Project & game host](project-and-gamehost.md)).
+([0098](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0098-editor-play-pipeline.md)) Games run **out of process**, connected over the editor
+link ([Project & game host](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/project-and-gamehost.md)).
 
 | Action | Key | What happens |
 |---|---|---|
@@ -860,7 +860,7 @@ link ([Project & game host](project-and-gamehost.md)).
 | Play Scene | F6 | the same with `--scene <uid>` of the open tab (an untitled scene asks for a file first) |
 | Run Another Instance | Shift+F5 | one more instance (server + client tests); each gets a label. It repeats the last launch without `--record`: it never records |
 | Play Instances | Ctrl/Cmd+F5 | every `project.mfproj` `playInstances` entry (`label`, `args` = the game's own arguments after `++`, `delay` in s from the first): one build, then each instance after its delay (Godot's Customize Run Instances; e.g. a host and two tiled joiners); the main scene once when there are none |
-| Play and Record | F10 | idle: launch the main scene with `--record <recordings path>` (the project's `Assets/Video/Recordings`); while a game runs: start recording on its first running instance, then stop it (menu label Play and Record / Start Recording / Stop Recording / Saving recording…). The file is named after the main scene (Play and Record) or the running scene. A game built against an engine older than editor-link protocol 4 cannot record from the editor, and the editor says so. When the file is saved a dialog offers Open in Video Editor (a timeline with the recording on V1 and A1) and Show in Folder. See [Gameplay recording](recording.md#recording-from-the-editor) |
+| Play and Record | F10 | idle: launch the main scene with `--record <recordings path>` (the project's `Assets/Video/Recordings`); while a game runs: start recording on its first running instance, then stop it (menu label Play and Record / Start Recording / Stop Recording / Saving recording…). The file is named after the main scene (Play and Record) or the running scene. A game built against an engine older than editor-link protocol 4 cannot record from the editor, and the editor says so. When the file is saved a dialog offers Open in Video Editor (a timeline with the recording on V1 and A1) and Show in Folder. See [Gameplay recording](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/recording.md#recording-from-the-editor) |
 | Pause / Resume | F7 | over the link |
 | Stop | F8 | a stop command; the process is killed after 3 s (at once if it never connected). A game that is recording or saving finalises its file first, so it gets 2 min 15 s and its recording shows "Saving recording…", then 3 s from its report that the file is saved; quitting the editor waits for it the same way |
 | Reload Scene in Game | Run menu, instance menu | the game re-reads its current scene from disk |
@@ -880,14 +880,14 @@ started during a Play or Build & Reload build waits for it.
   crashed — and label); clicking it opens its menu (pause/resume, reload scene, stop, clear). A hello is matched to its
   instance by process id. Exit code 0 or a requested stop is *exited*, anything else *crashed*; the chip's tooltip names
   the exit in words (`ExitCodes.Describe`: `SIGSEGV, a native crash (exit code 139)`, Windows NTSTATUS names).
-- **Game crashes** (G15, [Crash reporting](crash-reporting.md#editor-game-crashes-and-its-own)): every launched game
+- **Game crashes** (G15, [Crash reporting](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/crash-reporting.md#editor-game-crashes-and-its-own)): every launched game
   writes native dumps into its `{user data}/crashes` (the runtime's `DOTNET_DbgEnableMiniDump` variables). A crash
   becomes **one expandable Output error row** (`PlayService.Crashed` → `OutputLog.AddCrash`): "Game #2 crashed:
   NullReferenceException in PlayerController.OnPhysicsProcess", the node path and scene, from the report the game sent
   on the link (protocol 5); without one, the decoded exit code and the dump. Icon buttons: Frames (expands the stack;
   game frames with a file here are click-to-source, engine frames muted), Open Report (the bundle), Copy Report, Show
   Dump. The game's earlier log rows stay above it.
-- **Remote scene tree** ([0133](../../memory/decisions/0133-remote-scene-tree.md), Godot's Local/Remote switch): while
+- **Remote scene tree** ([0133](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0133-remote-scene-tree.md), Godot's Local/Remote switch): while
   a launched game is connected, the Scene panel shows a Local | Remote toggle. Remote replaces the edited scene's rows
   with the game's live tree, read-only (names and type icons), asked for over the link once a second
   (`PlayService.RequestTree` → `PlayInstance.RemoteTree`). The root and its children start expanded; expand state is kept
@@ -897,11 +897,11 @@ started during a Play or Build & Reload build waits for it.
   `gpu=1;spike=33.3;freeze=0`) to the chosen instance (`PlayService.StartProfiler`) and `ProfilerStop` to end it; the game
   streams `ProfileMarkers`, `ProfileFrame` and `ProfileDropped` messages, which `PlayService` hands to the panel. A game
   built against an engine older than protocol 5 (`PlayInstance.CanProfile`) cannot stream, and Record says so. See
-  [Profiler → Editor link messages](profiler.md#editor-link-messages).
+  [Profiler → Editor link messages](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/profiler.md#editor-link-messages).
 
 ## Export
 
-(G5, [Game export](game-export.md), [ADR 0229](../../memory/decisions/0229-export-runner-in-csharp.md)) **File ›
+(G5, [Game export](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/game-export.md), [ADR 0229](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0229-export-runner-in-csharp.md)) **File ›
 Export…** (`file.export`, Ctrl/Cmd+Shift+E, icon `package-export`; enabled when the project has a desktop project)
 opens the Export dialog on the project's `export` presets. The export itself is the shared `ExportRunner`
 (`Tools/MainframeEngine.Export`), the same as `mf-export`'s.
@@ -948,7 +948,7 @@ the scene tree, inspector and scene commands rest. Ctrl+W closes either kind; pr
 
 - **Rendering.** The document sits in its own `UiLayer` (layer 1: above the panels, below the project, dialog and
   tooltip layers) under the edited-scenes host — the editor's root viewport, so it is live, not inert. The workspace
-  keeps its `UiLayer.Region` ([Game UI](game-ui.md#uiserver-uilayer-uidocument)) on the view area below the preview
+  keeps its `UiLayer.Region` ([Game UI](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/game-ui.md#uiserver-uilayer-uidocument)) on the view area below the preview
   bar (`EditorLayout.PreviewImage`); the layer is visible only while its tab is active. Hover and clicks work. The
   layer's `UiLayer.Scaling` is the open project's UI scale (`ProjectSettings.Ui`, refreshed when the settings are
   saved), so the document is laid out as the game would lay it out in a window the preview's size (ADR 0181).
@@ -971,19 +971,19 @@ the scene tree, inspector and scene commands rest. Ctrl+W closes either kind; pr
   (`UiPreviewData`, shaped by `RmlBindings`, a scan of the document's `data-model` scopes, data views and controllers,
   `{{ }}` text, `data-for` iterators and event calls): text shows the variable's name, conditions are true, numbers 0,
   `data-style-*` values a neutral value their property accepts, `src`/`href` empty, lists have 3 rows and events do
-  nothing. They are `RmlDataModel.BindVariable` sources ([Game UI](game-ui.md#data-binding)) that take any member a
+  nothing. They are `RmlDataModel.BindVariable` sources ([Game UI](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/game-ui.md#data-binding)) that take any member a
   view asks for, and keep values written by inputs and assignments, so the document stays interactive. Rebuilt when
   the document changes; a "stand-in data" chip in the preview bar says which models are stood in for. A model the
   layer already has (none today) is left alone.
 - **World-space panels** (G11.7): a `UiPanel3D` of a scene tab binds the same stand-ins in its own context
   (`PanelStandIns`, run by the viewport for the active tab), so a terminal shows its layout in the scene view
-  ([World-space UI → Editor](world-space-ui.md#editor)).
+  ([World-space UI → Editor](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/world-space-ui.md#editor)).
 - **Limits.** The layout size is the view's size (no resolution picker yet). Scene `UiLayer`s stay inert in scene
   tabs.
 
 ## FileSystem panel
 
-([0099](../../memory/decisions/0099-filesystem-panel-and-reference-fixups.md)) The project folder (C# and project
+([0099](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0099-filesystem-panel-and-reference-fixups.md)) The project folder (C# and project
 files included; build output, `.mainframe` and `.mfmeta` sidecars hidden — header toggles) in three views: a **tree**,
 the current folder as a **list**, or a **grid** of tiles with thumbnails (images decoded and downscaled in the
 background into `<project>/.mainframe/cache/thumbnails`). Every entry has its file-kind icon (`EditorIcons.ForFile`;
@@ -1002,7 +1002,7 @@ missing dependency, import error (invalid JSON, undecodable image).
 - **Double click** opens scenes in a tab, UI documents (`.rml`) in a [UI preview](#ui-preview) tab, resource files in
   the inspector, C# files and style sheets in the code editor; folders open.
 - **Right-click menu**: Open (Preview UI and Open in Code Editor for `.rml`), New Folder, New Scene, New Resource (the create dialog), New SpriteFrames
-  from Sheet… (images: Select Frames, then `<image>.mfres`; [Animated sprites](animated-sprites.md#editor)), Rename (F2), Move To, Move to
+  from Sheet… (images: Select Frames, then `<image>.mfres`; [Animated sprites](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/animated-sprites.md#editor)), Rename (F2), Move To, Move to
   Trash (Del), Copy Path, Copy UID, Reveal in Finder / Show in File Manager.
 - **Rename and move** keep references working: the `.mfmeta` moves with the file, and every scene, resource and
   `project.mfproj` that refers to a moved file is rewritten (`ReferenceFixer`: `path` hints of `ref`/`instance` objects
@@ -1031,11 +1031,11 @@ scenes without reopening them. The watcher also queues every changed `.mfres` an
   (`ResourceLoader.Evict`), and the clean scenes that instance it reopen in place (`Suspend`/`Resume`, as code reload
   does: same tab, selection and view); a scene with unsaved changes gets a message to save and reopen it.
 - The Animation panel restarts a running preview at its time when something reloads
-  ([Animation and skinning → Animation panel](animation.md#animation-panel)).
+  ([Animation and skinning → Animation panel](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/animation.md#animation-panel)).
 
 ## Signals
 
-The inspector's **Signals** tab ([0101](../../memory/decisions/0101-editor-polish-e5.md)) lists the selected node's
+The inspector's **Signals** tab ([0101](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0101-editor-polish-e5.md)) lists the selected node's
 `[Signal]`s, each with the connections the edited scene owns (connections inside instanced sub-scene files belong to
 those files and are not listed). **Connect** opens `connect_signal.rml`: the scene's nodes, the target's methods that
 match the signal (`Node.Connect`'s rule), Deferred and One Shot flags. Connect and disconnect are undoable actions
@@ -1057,18 +1057,18 @@ still works), so a custom inspector can act on either. The shipped examples are 
 for `AudioBusLayout` buses, every change undoable) and the [sound designer](#sound-designer). Nodes have them too:
 `LightProbeVolumeInspector` (Bake Lighting), the joints' `Joint3DInspector`/`Joint2DInspector` (Rebuild, and Swap A/B as
 one undo step) and `Skeleton3DInspector` (Create physical skeleton: `PhysicalBoneSimulator3D.Build` added as one undo
-step; ADR 0212, [Physics joints → Ragdolls](physics-joints.md#ragdolls)). The SpriteFrames editor is one too, on
-`SpriteFrames` and `AnimatedSprite2D` (`SpriteFramesHeader`, ADR 0224, [Animated sprites](animated-sprites.md#editor)).
+step; ADR 0212, [Physics joints → Ragdolls](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/physics-joints.md#ragdolls)). The SpriteFrames editor is one too, on
+`SpriteFrames` and `AnimatedSprite2D` (`SpriteFramesHeader`, ADR 0224, [Animated sprites](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/animated-sprites.md#editor)).
 `NavigationGridInspector` (G3a) puts Bake (`wand`) and Clear (`trash`) icon buttons and a status line (size, solid and
 weighted cells, source, bake time, "out of date") above a `NavigationGrid2D`'s rows; both replace `Data` as one undo
-step, and only the current source's bake rows show ([Navigation → Editor](navigation.md#editor)).
+step, and only the current source's bake rows show ([Navigation → Editor](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/navigation.md#editor)).
 `Tree3DInspector` (G8b.3, ADR 0271) puts a Preset dropdown with an Ez Tree JSON import, a Seed field with a dice, the
 Style toggle, a wind preview, a LOD table (an eye per level forces it, `Tree3D.ForceLod`), Bake with the bake's
 status, and a Variants count with Create Collider and Bake Variants (G8b.7, ADR 0274: `TreeVariants` writes tree scenes
 and a `ScatterObjectType` for the Terrain dock's Objects mode; [Procedural trees → Variants and scatter
-scenes](procedural-trees.md#variants-and-scatter-scenes)) above a `Tree3D`'s rows; `TreeOptionsInspector` names the `Level` elements through **`ElementLabel`** and
+scenes](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/procedural-trees.md#variants-and-scatter-scenes)) above a `Tree3D`'s rows; `TreeOptionsInspector` names the `Level` elements through **`ElementLabel`** and
 **`ElementSummary`** (default methods: an array element's title and the key values beside it), and
-`TreeLevelInspector` hides the fields a level does not use ([Procedural trees → Inspector](procedural-trees.md#inspector)).
+`TreeLevelInspector` hides the fields a level does not use ([Procedural trees → Inspector](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/procedural-trees.md#inspector)).
 A header may hold text fields: `data-header-input="name"` sends `name=text` to `OnAction` on Enter or focus loss, and
 dropdowns: a `<select data-header-input="name">` sends `name=value` on every change.
 Game assemblies' `[CustomInspector]`s are found when they load.
@@ -1098,7 +1098,7 @@ icons when a voice ends. Running the game (**Play**) stops the preview. A stream
 ## Sound designer
 
 `ZzfxStreamInspector` (`[CustomInspector(typeof(ZzfxStream))]`) is the designer for ZzFX sounds (the engine side is in
-[Audio → Synthesis](audio.md)); it shows when a `ZzfxStream` `.mfres` is the inspected target (double-click it, or Edit
+[Audio → Synthesis](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/audio.md)); it shows when a `ZzfxStream` `.mfres` is the inspected target (double-click it, or Edit
 on a slot holding one). Inline sounds folded inside another inspector keep the generic rows. The header sits above the
 generated parameter sliders (`File` and `LoadMode` rows are hidden):
 
@@ -1192,8 +1192,8 @@ window: no Scene tree, Inspector or FileSystem.
   only stems whose inputs changed. Choosing it again cancels, and the previous bake stays intact. `--bake-song
   <path.mfsong>` (`just bake-song <path>`; `SongBakeCommand`) does the same headless. The FileSystem badges an adaptive
   song whose manifest is older than it ("Bake out of date") and marks `*.stems` folders as generated. See
-  [Adaptive music, As built: A3](adaptive-music.md#as-built-a3).
-- **Adaptive music** (A4, [design](adaptive-music.md#as-built-a4)): Song › Make Adaptive (or the Adaptive tab's
+  [Adaptive music, As built: A3](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/adaptive-music.md#as-built-a3).
+- **Adaptive music** (A4, [design](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/adaptive-music.md#as-built-a4)): Song › Make Adaptive (or the Adaptive tab's
   button) gives a song sections, parameters, layers and transitions.
   - **Sections lane** under the ruler (a 22 dp lane of the arrangement canvas; the track headers get a "Sections" row so
     they stay level): drag an empty spot to make a section, drag a block to move it or its edges to resize it (whole bars,
@@ -1212,7 +1212,7 @@ window: no Scene tree, Inspector or FileSystem.
     thread: the playhead follows the music, the current section is outlined in the lane and a scheduled transition shows
     as a dashed arrow with "Combat · bar 9 · 1.2 s". Tracks sum per layer (its filter and curve-driven gain); master
     inserts are bypassed, as in the bake. Space or Seek returns to the timeline.
-  - **Curves pane** (A5, [design](adaptive-music.md#as-built-a5); View › Curves, a curve chip or a layer's + Curve):
+  - **Curves pane** (A5, [design](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/adaptive-music.md#as-built-a5); View › Curves, a curve chip or a layer's + Curve):
     the third bottom pane of adaptive songs. It shows a layer's volume (dB) or filter cutoff (log Hz) over a parameter,
     with the other layers' curves on that parameter as ghosts and a line at the parameter's current value. Drag a point
     (Shift: one axis) or double-click to add or remove one, each one undo step; right-click for Linear, Smooth or Remove
@@ -1223,7 +1223,7 @@ window: no Scene tree, Inspector or FileSystem.
   - **Live | Baked** (A5) in the Now row: Baked plays the last bake through the runtime's `AdaptiveMusicInstance` on the
     editor's audio server, which is exactly what a game plays. Audition values, Fire and Stop go to it, and the panel,
     lane and playhead follow it. It is greyed out until the song is baked.
-  - **Target** (A6, [design](adaptive-music.md#as-built-a6)) in the Now row: *Editor*, or the player of this song in a
+  - **Target** (A6, [design](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/adaptive-music.md#as-built-a6)) in the Now row: *Editor*, or the player of this song in a
     game that Play started ("Game #1 · Music"; games with editor link protocol 6, matched by the song's UID in their
     bake). While a game is targeted the parameter controls and Fire drive the game's `AdaptiveMusicPlayer` over the
     editor link; the Now row shows its section, bar.beat and countdown ("· in the game"), the meters, ghosts and firing
@@ -1348,29 +1348,29 @@ captures the dialog with `update-preview X.Y.Z`. See [Editor updates](editor-upd
 ## Brand
 
 The window icon, macOS bundle icon, Windows `ApplicationIcon` and the splash use the "C3 Circuit" logo
-([docs/images/brand](../images/brand/README.md)): `logo-macos-512.png` on macOS (Apple's icon grid; it is the Dock
+([docs/images/brand](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/images/brand/README.md)): `logo-macos-512.png` on macOS (Apple's icon grid; it is the Dock
 icon), `logo-48.png` elsewhere. Window icon pixels are reordered for Silk's SDL surface masks (`WindowIcon`).
 
 ## Engine changes made for the editor
 
 | Change | Where |
 |---|---|
-| `SceneTree.EditMode`, `Node.IsTool` | [Scene graph & nodes](scene-graph-and-nodes.md) |
-| `SceneViewport.CameraOverride`, `SceneViewport.OverlayLines`, `SceneViewport.Gizmos`/`OverlayGizmos` ([Gizmos](gizmos.md)), `SubViewport.ColorTarget` | [Scene graph & nodes](scene-graph-and-nodes.md), [Materials & meshes](materials-and-meshes.md#offscreen-views-subviewport) |
+| `SceneTree.EditMode`, `Node.IsTool` | [Scene graph & nodes](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/scene-graph-and-nodes.md) |
+| `SceneViewport.CameraOverride`, `SceneViewport.OverlayLines`, `SceneViewport.Gizmos`/`OverlayGizmos` ([Gizmos](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/gizmos.md)), `SubViewport.ColorTarget` | [Scene graph & nodes](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/scene-graph-and-nodes.md), [Materials & meshes](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/materials-and-meshes.md#offscreen-views-subviewport) |
 | `SubViewport.Shadows` (a view of another world may own the shadow maps when the main world has nothing to shadow) | `Scene/SubViewport.cs`, `Servers/RenderServer.cs` |
-| `SubViewport.PostProcessing`, `AntiAliasing`, `TaaSharpness` (ADR 0169: the view's own post stack; debug visuals after it) | [Post-processing → Sub-viewports](post-processing.md#sub-viewports) |
-| `SceneSaver` save hooks skip unowned (runtime) nodes, so a `[Tool]` node's generated terrain is never written | [Scene serialization](scene-serialization.md#saving) |
+| `SubViewport.PostProcessing`, `AntiAliasing`, `TaaSharpness` (ADR 0169: the view's own post stack; debug visuals after it) | [Post-processing → Sub-viewports](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/post-processing.md#sub-viewports) |
+| `SceneSaver` save hooks skip unowned (runtime) nodes, so a `[Tool]` node's generated terrain is never written | [Scene serialization](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/scene-serialization.md#saving) |
 | `ContentPaths.ProjectDirectory` | `Core/ContentPaths.cs` |
-| List bindings tolerate rows past the end of a list that just shrank | [Game UI](game-ui.md#data-binding) |
+| List bindings tolerate rows past the end of a list that just shrank | [Game UI](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/game-ui.md#data-binding) |
 | `WindowIcon` byte order for window icons | `Core/WindowIcon.cs` |
-| `[EditorIcon]`, `EditorIconFamily`, `Export(Icon)`; `NodeTypeInfo.Icon/IconFamily/Description`, `ExportHints.Icon/Description` | [Scene serialization](scene-serialization.md#source-generator) |
+| `[EditorIcon]`, `EditorIconFamily`, `Export(Icon)`; `NodeTypeInfo.Icon/IconFamily/Description`, `ExportHints.Icon/Description` | [Scene serialization](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/scene-serialization.md#source-generator) |
 | `UiServer.ClipboardText` (the Output panel's Copy) | `UI/UiServer.cs` |
 | `SceneTree.ReleaseCodeOf` also clears the process lists' snapshots (they held freed game nodes and kept an unloaded game assembly alive) | `Scene/SceneTree.cs` |
 | Unregistering a UI texture releases RmlUi's texture cache entry, so a name registered again is reloaded (the viewport after switching tabs) | `UI/Rendering/VulkanUiRenderer.Tables.cs` |
-| `UiLayer.Region` (a layer confined to a window rectangle) and `UiServer.Reload(document, kind)` (the UI preview) | [Game UI](game-ui.md#uiserver-uilayer-uidocument) |
-| `SubViewport.Simulation` (`ViewportSimulation`), `Node.IsSimulated`/`ResolvedSimulation`, `SceneTree.IsSimulating`/`SimulationFault`; the physics servers step only a running simulation's spaces in edit mode (G7.5, Simulate) | [Scene graph & nodes](scene-graph-and-nodes.md#simulation-in-edit-mode), [Physics](physics.md) |
-| `SubViewport.RequestPickRegion`/`TryGetPickRegionResult` (object-ID region readback, G7.4 box selection) | [Materials & meshes](materials-and-meshes.md#offscreen-views-subviewport) |
-| `ExportAttribute.Handle` (`HandleHint`, recorded in `ExportHints.Handle`), `ExportPropertyInfo.TryGetFloat`/`TrySetFloat` (G7.3 handles) | [Scene serialization](scene-serialization.md#source-generator) |
+| `UiLayer.Region` (a layer confined to a window rectangle) and `UiServer.Reload(document, kind)` (the UI preview) | [Game UI](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/game-ui.md#uiserver-uilayer-uidocument) |
+| `SubViewport.Simulation` (`ViewportSimulation`), `Node.IsSimulated`/`ResolvedSimulation`, `SceneTree.IsSimulating`/`SimulationFault`; the physics servers step only a running simulation's spaces in edit mode (G7.5, Simulate) | [Scene graph & nodes](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/scene-graph-and-nodes.md#simulation-in-edit-mode), [Physics](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/physics.md) |
+| `SubViewport.RequestPickRegion`/`TryGetPickRegionResult` (object-ID region readback, G7.4 box selection) | [Materials & meshes](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/materials-and-meshes.md#offscreen-views-subviewport) |
+| `ExportAttribute.Handle` (`HandleHint`, recorded in `ExportHints.Handle`), `ExportPropertyInfo.TryGetFloat`/`TrySetFloat` (G7.3 handles) | [Scene serialization](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/scene-serialization.md#source-generator) |
 
 ## Testing and QA
 
@@ -1396,7 +1396,7 @@ icon), `logo-48.png` elsewhere. Window icon pixels are reordered for Silk's SDL 
   dialog and menu: each icon element names one atlas icon and **every icon-only control has a `data-tooltip`**.
   Tooltip timing, placement, keyboard focus and dismissal, the create dialog's tree and search, Output features, scene
   tree badges and inspector icons have their own tests ([IconPanelTests](../../Tests/MainframeEngine.Editor.Tests/IconPanelTests.cs)).
-- **Render tests** ([EditorRenderTests](../../Tests/MainframeEngine.RenderTests/EditorRenderTests.cs)): the editor's
+- **Render tests** ([EditorRenderTests](https://github.com/Mainframe-Games/mainframe-engine/blob/main/Tests/MainframeEngine.RenderTests/EditorRenderTests.cs)): the editor's
   `--smoke` run in a hidden window — open the showcase fixture (`Tests/Assets/Scenes/Showcase.mfscene`), select the Column by GPU picking at its projected pixel, change
   its position through the inspector model, undo/redo, save to a temp file, reload and re-save byte-identically — plus
   the editor window golden, frame times on the scene, the allocation gate (0 B over 300 idle frames with 1 000 nodes,
@@ -1458,7 +1458,7 @@ icon), `logo-48.png` elsewhere. Window icon pixels are reordered for Silk's SDL 
   the Demo's `Assets/Video` again),
   the Profiler tab on the running MyGame (`editor-profiler`) and a new game after a code reload while it plays, captured at 2x
   (`--scale 2`, 3200×1920 px) and downscaled to 1600×960 into `docs/images/editor*.png` with ImageMagick. The scene is
-  [Examples/Demo](../../Examples/Demo) — a `GameHost` game project (engine by project reference, `../..`) whose
+  [Examples/Demo](https://github.com/Mainframe-Games/mainframe-engine/tree/main/Examples/Demo) — a `GameHost` game project (engine by project reference, `../..`) whose
   game code the editor loads, so every node type resolves. Projects are opened from the
   neutral `/tmp/MainframeProjects` (the recipe links the Demo there), so no user path is on screen; editor log
   lines show project files relative to the project (`Saved Assets/Scenes/basic_3d.mfscene`).
@@ -1510,7 +1510,7 @@ above (fewer leaves, more sky) the preview costs about 6 ms at Full (9.3 → 15.
 
 ## Related docs
 
-[Future: editor](future/editor.md) · [Video editing mode](video-editor.md) · [Project & game host](project-and-gamehost.md) · [Game UI](game-ui.md) ·
-[Scene graph & nodes](scene-graph-and-nodes.md) ·
-[Scene serialization](scene-serialization.md) · [Materials & meshes](materials-and-meshes.md) · [Release](release.md) ·
-[Editor updates](editor-updates.md) · [Profiler](profiler.md) · [Testing](testing.md)
+[Future: editor](future/editor.md) · [Video editing mode](video-editor.md) · [Project & game host](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/project-and-gamehost.md) · [Game UI](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/game-ui.md) ·
+[Scene graph & nodes](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/scene-graph-and-nodes.md) ·
+[Scene serialization](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/scene-serialization.md) · [Materials & meshes](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/materials-and-meshes.md) · [Release](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/release.md) ·
+[Editor updates](editor-updates.md) · [Profiler](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/profiler.md) · [Testing](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/testing.md)

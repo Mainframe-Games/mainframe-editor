@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The editor on the GPU: its smoke runs in a hidden window (picking, edit, undo, save, reload), the editor goldens
+    and the allocation gate. Each run is a separate editor process (HostRunner.RunEditor). The helpers (HostRunner,
+    Gates, ImageComparison, RenderTestEnvironment) are copies of the engine render tests'
+    (engine/Tests/MainframeEngine.RenderTests), so an engine bump never breaks this project's build.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+    <UseMicrosoftTestingPlatformRunner>false</UseMicrosoftTestingPlatformRunner>
+    <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Its result types (HostResult, HostOptions) and the pipeline cache variable. -->
+    <ProjectReference Include="..\..\engine\Tests\MainframeEngine.RenderTests.Host\MainframeEngine.RenderTests.Host.csproj" />
+    <ProjectReference Include="..\..\engine\MainframeEngine\MainframeEngine.csproj" />
+    <!-- The editor lands in this output folder; HostRunner.RunEditor starts it from there. -->
+    <ProjectReference Include="..\..\MainframeEngine.Editor\MainframeEngine.Editor.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Goldens are read from (and UPDATE_GOLDENS=1 writes to) the source tree, not the output. -->
+    <AssemblyMetadata Include="GoldensDirectory" Value="$(MSBuildProjectDirectory)$([System.IO.Path]::DirectorySeparatorChar)Goldens" />
+    <AssemblyMetadata Include="RepositoryRoot" Value="$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../..'))" />
+  </ItemGroup>
+
+</Project>

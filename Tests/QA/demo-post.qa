@@ -1,9 +1,9 @@
 # ADR 0169: a Demo scene's post-processing profile (the Particles scene's inline glow) open in the inspector and
 # previewed in the view. Run from the checkout:
-#   dotnet run --project MainframeEngine.Editor -c Release -- Examples/Demo --hidden \
+#   dotnet run --project MainframeEngine.Editor -c Release -- engine/Examples/Demo --hidden \
 #     --qa-script Tests/QA/demo-post.qa --qa-out artifacts/qa-demo-post
 wait-for project 600
-open-loading Examples/Demo/Assets/Scenes/particles.mfscene
+open-loading engine/Examples/Demo/Assets/Scenes/particles.mfscene
 wait-for project 300
 # Close on the campfire, from about where the game camera looks.
 camera 0 0.6 0 4.5 -20 -12

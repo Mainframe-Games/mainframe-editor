@@ -2,17 +2,17 @@
 
 **Milestone:** [2D skeletal animation](../../milestones.md#2d-skeletal-animation-) (G17b Setup mode, G17c Animate mode, G17d meshes
 and weights, plus the editor parts of G17e–G17f) · **Status:** ⬜ planned · **Depends on:**
-[2D skeletal animation](skeleton-2d.md) (G17a runtime and data), [Editor](../editor.md) (tabs, undo, FileSystem),
+[2D skeletal animation](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/future/skeleton-2d.md) (G17a runtime and data), [Editor](../editor.md) (tabs, undo, FileSystem),
 the song tab ([Editor → Song tab](../editor.md#song-tab-music-editor)), whose timeline this extracts · **Related:**
-[Animation graph](animation-graph.md) (its graph view), [Keyframe animation](../animation.md#animation-panel)
-(G1a reuses the shared timeline), [Animation authoring](animation-authoring.md) (`mfe`, reloading changed files) ·
-**ADR:** [0184](../../../memory/decisions/0184-engine-owned-2d-skeletal-animation.md)
+[Animation graph](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/future/animation-graph.md) (its graph view), [Keyframe animation](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/animation.md#animation-panel)
+(G1a reuses the shared timeline), [Animation authoring](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/future/animation-authoring.md) (`mfe`, reloading changed files) ·
+**ADR:** [0184](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0184-engine-owned-2d-skeletal-animation.md)
 
 ![The Skeleton tab in Setup mode: hierarchy, viewport with bones over a character, tool strip, and the inspector for the selected bone](../../images/skeleton-editor-setup.svg)
 
 ## Problem
 
-[2D skeletal animation](skeleton-2d.md) gives the engine a runtime and a data format. Artists still need somewhere to
+[2D skeletal animation](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/future/skeleton-2d.md) gives the engine a runtime and a data format. Artists still need somewhere to
 make rigs and clips. Spine's editor is the reference for what they expect:
 
 - a hierarchy of bones, slots and attachments;
@@ -29,7 +29,7 @@ The engine's editor has none of that today:
   `:458`, `:694`), so a fourth tab type would add a fifth set of checks.
 - **Timeline.** The song tab's timeline (`MainframeEngine.Editor/Src/Music/`) is the only one in the editor, and it is
   song-specific. G1a has since extracted the shared parts into `Src/Timeline/` ([Animation and skinning →
-  Animation panel](../animation.md#animation-panel)), which G17b builds on.
+  Animation panel](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/animation.md#animation-panel)), which G17b builds on.
 - **2D tools.** The 2D view can move, rotate and scale `Node2D`s (`Viewport/TransformGizmo2D.cs`). It cannot create
   bones, edit vertices or paint.
 
@@ -134,7 +134,7 @@ second implementation.
 
 ## Shared timeline
 
-G1a extracted the shared timeline ([Animation and skinning → Animation panel](../animation.md#animation-panel)); the
+G1a extracted the shared timeline ([Animation and skinning → Animation panel](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/animation.md#animation-panel)); the
 split below is the plan it started from:
 
 - **`TimelineViewState`**: scroll, zoom, `X(time)`, `TimeAt(x)`, `ZoomAround`. Time is a `double`.
@@ -168,7 +168,7 @@ G1a's Animation panel later uses the same two canvases with its own tracks.
   `root` bone, an empty `Images/` folder and an empty `<name>.clips/` folder, then opens the tab.
 - **Import PSD…** (FileSystem context menu on a `.psd`; also in the tab) creates a skeleton from the layers, or
   re-imports into an open one. See [Importing art](#importing-art).
-- **Import Spine…** (context menu on a Spine `.json`) runs the [Spine importer](skeleton-2d.md#spine-4x-json-importer)
+- **Import Spine…** (context menu on a Spine `.json`) runs the [Spine importer](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/future/skeleton-2d.md#spine-4x-json-importer)
   into a folder the user picks, shows its report and opens the result.
 - **The `SkeletonSprite2D` inspector.** A custom inspector (`[CustomInspector(typeof(SkeletonSprite2D))]`, the
   `InspectorModel.cs:162-198` mechanism) adds:
@@ -237,7 +237,7 @@ widths and the timeline's height are saved per editor install.
 - **PNG folder.** The skeleton's `import.images` folder is watched. New PNGs appear in the images list. Changed PNGs
   rebuild the atlas in memory and the view updates.
 - **Import Images…** copies files into the folder.
-- **Import PSD** runs [`PsdReader`](skeleton-2d.md#psd-import):
+- **Import PSD** runs [`PsdReader`](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/future/skeleton-2d.md#psd-import):
   - **The preview dialog** shows the layer tree with the resulting bone, slot and skin for each layer, from the tags.
     The artist can toggle layers and pick scale, trim and whether to make meshes for `[mesh]` layers.
   - **On import** the PNGs are written, slots and attachments placed at the layer positions, and the layer → image
@@ -255,7 +255,7 @@ widths and the timeline's height are saved per editor install.
 **Mesh mode** (M on a Region or Mesh attachment) converts a region to a mesh and edits it:
 
 - **Generate**: auto mesh from alpha with density and alpha-threshold sliders and a live preview
-  ([AutoMesh](skeleton-2d.md#auto-mesh-and-triangulation)).
+  ([AutoMesh](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/future/skeleton-2d.md#auto-mesh-and-triangulation)).
 - **Vertices**:
   - click adds a vertex;
   - drag moves;
@@ -383,7 +383,7 @@ The events section lists event definitions with name, default int, float and str
 - **Transport:** to start, previous key, play, next key, to end. Speed is 0.1× to 2×. Play mode is loop, once or
   ping-pong. Space plays and pauses; arrows step frames.
 - **Mix preview.** Pick a second clip and a mix duration, and the transport plays clip A → B with the runtime's
-  [mixing rules](skeleton-2d.md#tracks-and-mixing). It is a preview only and keys nothing. The pair's mix duration can
+  [mixing rules](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/future/skeleton-2d.md#tracks-and-mixing). It is a preview only and keys nothing. The pair's mix duration can
   be saved into the graph or the skeleton's mix table from here.
 - **Physics in preview.** Physics constraints simulate during playback (`PhysicsMode = Update`) and pose without
   stepping while scrubbing (`Pose`), so a scrub is deterministic.
@@ -422,7 +422,7 @@ The events section lists event definitions with name, default int, float and str
   - Unsaved rebuilds never write to the bake cache; saved builds do on their next load.
 - **Running games.** After save, the editor link sends a `ResourceChanged(path)` message. A game built in Debug that
   runs from the editor reloads the skeleton and clips, so an artist can see the change in the game without
-  restarting. That uses the G1c resource reloader ([Animation authoring](animation-authoring.md)); G17b builds it if G1c
+  restarting. That uses the G1c resource reloader ([Animation authoring](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/future/animation-authoring.md)); G17b builds it if G1c
   has not.
 - **Files changed on disk** (git checkout, `mfe skel key`, an external editor):
   - while the tab has no unsaved changes, the tab reloads them;
@@ -433,10 +433,10 @@ The events section lists event definitions with name, default int, float and str
 
 - **Renaming in the tab.** Renaming a bone, slot, attachment, skin, constraint or event rewrites every clip of the
   skeleton, open or not, as one undo entry. Unopened clips are loaded, rewritten and saved with the skeleton. Graph
-  assets ([Animation graph](animation-graph.md)) and bone masks that name bones are rewritten too.
+  assets ([Animation graph](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/future/animation-graph.md)) and bone masks that name bones are rewritten too.
 - **Renaming a clip** renames its file. Graph states that reference the clip are rewritten.
 - **Outside the editor.** A rename in a file that the tab doesn't see shows as a load warning with the missing name
-  (see [Error handling](skeleton-2d.md#error-handling)).
+  (see [Error handling](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/future/skeleton-2d.md#error-handling)).
 - **Moving files.** The FileSystem panel's moves rewrite references through `ReferenceFixer`. Clips reference their
   skeleton by UID plus a path hint, and scenes reference skeletons the same way, so moves only refresh hints.
 
@@ -502,7 +502,7 @@ Every tool button has a tooltip with its name and key.
 
 ## Delivery
 
-The phases match [2D skeletal animation → Delivery](skeleton-2d.md#delivery):
+The phases match [2D skeletal animation → Delivery](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/future/skeleton-2d.md#delivery):
 
 1. **G17b.**
    1. `IDocumentTab` refactor (its own PR).
@@ -513,10 +513,10 @@ The phases match [2D skeletal animation → Delivery](skeleton-2d.md#delivery):
    preview and mix preview, audio and the reference layer.
 3. **G17d.** Mesh mode, weights, Import PSD and re-import.
 4. **G17e.** The constraint tool, physics preview, clipping, bounding-box and path drawing tools.
-5. **G17f.** The graph view, in [Animation graph](animation-graph.md#editor).
+5. **G17f.** The graph view, in [Animation graph](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/future/animation-graph.md#editor).
 
 Docs to update as each phase lands: [Editor](../editor.md) (Skeleton tab section, the shared timeline, document tabs)
-and the QA script's step list in [Testing](../testing.md).
+and the QA script's step list in [Testing](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/testing.md).
 
 ## Open questions
 

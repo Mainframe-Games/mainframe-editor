@@ -1,0 +1,37 @@
+<Project>
+  <!--
+    Shared build settings for this repository's projects (the editor, the video library, their tests). The engine's
+    projects under engine/ take engine/Directory.Build.props instead (MSBuild stops at the nearest one).
+  -->
+
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+    <!-- Local and CI builds are 0.0.0-dev. A release passes -p:MainframeEditorVersion=X.Y.Z (this repo's projects) and
+         -p:MainframeEngineVersion=X.Y.Z (the engine's, the engine/ release tag); never a global -p:Version, which would
+         stamp the editor's version on the engine too (engine ADR 0289). -->
+    <Version>0.0.0-dev</Version>
+    <Version Condition="'$(MainframeEditorVersion)' != ''">$(MainframeEditorVersion)</Version>
+    <Authors>Mainframe Games</Authors>
+    <Company>Mainframe Games</Company>
+    <Product>Mainframe Editor</Product>
+    <Copyright>Copyright (c) Mainframe Games</Copyright>
+    <IsPackable>false</IsPackable>
+    <RepositoryUrl>https://github.com/Mainframe-Games/mainframe-editor</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+  </PropertyGroup>
+
+  <!--
+    Analyzer rules from latest-recommended that don't fit (the engine's reasons, engine/Directory.Build.props).
+    CA1816 (call GC.SuppressFinalize in Dispose): no type here has, or may have, a finalizer.
+  -->
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);CA1816</NoWarn>
+  </PropertyGroup>
+</Project>

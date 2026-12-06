@@ -2,10 +2,10 @@
 
 **Status:** accepted (owner, 2026-11-04); G20a–G20d and G20.2 built (2026-11-05, [Video editing mode](../video-editor.md)); G20.3 is later
 **Milestone:** [Video editor](../../milestones.md#video-editor-) (G20a–G20d, G20.2, G20.3)
-**Decision:** [ADR 0241](../../../memory/decisions/0241-video-mode-nle.md), which partly supersedes
-[ADR 0191](../../../memory/decisions/0191-video-editing-mode.md)
+**Decision:** [ADR 0241](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0241-video-mode-nle.md), which partly supersedes
+[ADR 0191](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0191-video-editing-mode.md)
 **Depends on:** [Video editing mode](../video-editor.md) (today's mode, whose library this reuses),
-[Gameplay recording](../recording.md), [Editor](../editor.md#editor-modes) (modes, undo, file drag),
+[Gameplay recording](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/recording.md), [Editor](../editor.md#editor-modes) (modes, undo, file drag),
 [Song tab](../editor.md#song-tab-music-editor) (the track-header and canvas-lane pattern this copies)
 
 ![The video mode laid out like Resolve's Edit page](../../images/video-nle-layout.svg)
@@ -571,8 +571,8 @@ the owner can overrule them:
 
 ## Related
 
-- [ADR 0241](../../../memory/decisions/0241-video-mode-nle.md) (this decision), [ADR 0191](../../../memory/decisions/0191-video-editing-mode.md)
+- [ADR 0241](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0241-video-mode-nle.md) (this decision), [ADR 0191](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0191-video-editing-mode.md)
   (today's mode), ADR 0190 (ffmpeg as a child process)
-- [Video editing mode](../video-editor.md), [Gameplay recording](../recording.md), [Editor](../editor.md),
-  [Game export](../game-export.md), [Protected exports](../protected-exports.md) (G19, the pack writer's exclusion),
+- [Video editing mode](../video-editor.md), [Gameplay recording](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/recording.md), [Editor](../editor.md),
+  [Game export](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/game-export.md), [Protected exports](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/protected-exports.md) (G19, the pack writer's exclusion),
   [Video playback](video-playback.md) (G16, not used here)

@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/engine/">
+    <Project Path="engine/MainframeEngine/MainframeEngine.csproj" />
+    <Project Path="engine/MainframeEngine.Generators/MainframeEngine.Generators.csproj" />
+    <Project Path="engine/MainframeEngine.Steamworks/Posix/MainframeEngine.Steamworks.Posix.csproj" />
+    <Project Path="engine/MainframeEngine.Steamworks/Win64/MainframeEngine.Steamworks.Win64.csproj" />
+    <Project Path="engine/Plugins/Spine/spine-csharp/spine-csharp.csproj" />
+    <Project Path="engine/Tests/MainframeEngine.RenderTests.Host/MainframeEngine.RenderTests.Host.csproj" />
+    <Project Path="engine/Tools/MainframeEngine.Export/MainframeEngine.Export.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/MainframeEngine.Editor.Benchmarks/MainframeEngine.Editor.Benchmarks.csproj" />
+    <Project Path="Tests/MainframeEngine.Editor.RenderTests/MainframeEngine.Editor.RenderTests.csproj" />
+    <Project Path="Tests/MainframeEngine.Editor.Tests/MainframeEngine.Editor.Tests.csproj" />
+    <Project Path="Tests/MainframeEngine.Video.Tests/MainframeEngine.Video.Tests.csproj" />
+  </Folder>
+  <Project Path="MainframeEngine.Editor/MainframeEngine.Editor.csproj" />
+  <Project Path="MainframeEngine.Video/MainframeEngine.Video.csproj" />
+</Solution>

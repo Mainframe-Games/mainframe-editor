@@ -22,14 +22,14 @@
 
   <!-- The engine tests' 0-byte gate helper (smallest of up to three steady-state windows), shared rather than copied. -->
   <ItemGroup>
-    <Compile Include="..\MainframeEngine.Tests\AllocationGate.cs" Link="AllocationGate.cs" />
+    <Compile Include="..\..\engine\Tests\MainframeEngine.Tests\AllocationGate.cs" Link="AllocationGate.cs" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\MainframeEngine.Editor\MainframeEngine.Editor.csproj" />
-    <ProjectReference Include="..\..\MainframeEngine\MainframeEngine.csproj" />
+    <ProjectReference Include="..\..\engine\MainframeEngine\MainframeEngine.csproj" />
     <!-- Registers the test node types ([Export] with every hint) like a game assembly. -->
-    <ProjectReference Include="..\..\MainframeEngine.Generators\MainframeEngine.Generators.csproj"
+    <ProjectReference Include="..\..\engine\MainframeEngine.Generators\MainframeEngine.Generators.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
@@ -38,7 +38,7 @@
     GameAssemblyLoaderTests): the generator and Roslyn as ordinary test-only references, aliased.
   -->
   <ItemGroup>
-    <ProjectReference Include="..\..\MainframeEngine.Generators\MainframeEngine.Generators.csproj"
+    <ProjectReference Include="..\..\engine\MainframeEngine.Generators\MainframeEngine.Generators.csproj"
                       SetTargetFramework="TargetFramework=netstandard2.0" Aliases="generators" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
   </ItemGroup>

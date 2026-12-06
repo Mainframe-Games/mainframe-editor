@@ -2,17 +2,17 @@
 
 **Milestone:** unscheduled (editor tooling, after [ZzFX sounds and the sound designer](sound-designer.md)) · **Status:**
 ✅ done (2026-10-08): song editor without plugins — song model, engine, render to WAV, `AudioStreamGenerator`
-([ADR 0145](../../../memory/decisions/0145-song-engine-built-in-phase.md)) and the song tab ([Editor → Song tab](../editor.md#song-tab-music-editor));
+([ADR 0145](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0145-song-engine-built-in-phase.md)) and the song tab ([Editor → Song tab](../editor.md#song-tab-music-editor));
 helper process and Vorbis encoding: `mfplughost` (`--encode`, `--serve` socket protocol),
-`PluginHostClient`, Render to `.ogg` ([ADR 0146](../../../memory/decisions/0146-plugin-host-helper-process.md),
-[Natives](../natives.md#the-music-editor-helper-mfplughost)); VST3 hosting: scan, instruments and
+`PluginHostClient`, Render to `.ogg` ([ADR 0146](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0146-plugin-host-helper-process.md),
+[Natives](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/natives.md#the-music-editor-helper-mfplughost)); VST3 hosting: scan, instruments and
 inserts through one shared-memory round trip per block, PDC, crash recovery, state capture, macOS editor windows
-([ADR 0147](../../../memory/decisions/0147-vst3-hosting-shared-memory.md)); MIDI input: RtMidi in the helper, device
+([ADR 0147](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0147-vst3-hosting-shared-memory.md)); MIDI input: RtMidi in the helper, device
 settings, record-arm, live play, latency-compensated recording with overdub and input quantize
-([ADR 0148](../../../memory/decisions/0148-midi-input-through-the-helper.md)). Remaining gaps are listed under
+([ADR 0148](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0148-midi-input-through-the-helper.md)). Remaining gaps are listed under
 [Open questions](#open-questions) · **Depends on:** [Sound designer](sound-designer.md) (editor audio, `AudioPreview`,
-the ZzFX port), [Audio](../audio.md), [Editor](../editor.md), [Natives](../natives.md) · **Related:**
-[UI preview tabs](../editor.md#ui-preview), [Game UI](../game-ui.md)
+the ZzFX port), [Audio](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/audio.md), [Editor](../editor.md), [Natives](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/natives.md) · **Related:**
+[UI preview tabs](../editor.md#ui-preview), [Game UI](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/game-ui.md)
 
 ## Problem
 
@@ -43,7 +43,7 @@ A **really simple DAW** as an editor tab:
 
 - **Live song playback in games.** Games play the rendered `.ogg`; VST plugins only exist on the developer's machine.
   Adaptive music (sections, layers, parameters, quantized transitions) is a separate design:
-  [Adaptive music](../adaptive-music.md), which bakes stems for a runtime player.
+  [Adaptive music](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/adaptive-music.md), which bakes stems for a runtime player.
 - Audio Units, VST2, CLAP, LV2. VST3 covers the target plugins (every plugin on the author's machine ships a `.vst3`;
   the SDK is MIT since 3.8, October 2025). CLAP is the natural second format later.
 - Audio recording (microphone/line in), time-stretching, warping, comping.
@@ -113,7 +113,7 @@ helper at all, and the native code stays small.
 - **Time is in ticks** (960 PPQ) for everything on the timeline; seconds come from the single tempo. Audio clips store
   their file by UID (the FileSystem panel's reference fix-ups rewrite them on moves, like scenes).
 - **Plugin state** is the VST3 component state followed by the controller state, base64 in the file. Songs stay one JSON
-  file (no binary sidecars, in the spirit of [ADR 0011](../../../memory/decisions/0011-json-scenes-no-binary-bake.md)).
+  file (no binary sidecars, in the spirit of [ADR 0011](https://github.com/Mainframe-Games/mainframe-engine/blob/main/memory/decisions/0011-json-scenes-no-binary-bake.md)).
   Large sampler states make a large file; that is acceptable.
 - **Plugin identity** is the VST3 class ID. A song that names a plugin the machine does not have still opens: the track
   shows "missing plugin: SSDSampler5 (Steven Slate Drums)", plays silence, and keeps its saved state for when the song goes
@@ -148,7 +148,7 @@ resource that mirrors Godot's **`AudioStreamGenerator`**: an `AudioStream` whose
 a producer fills (`AudioStreamGenerator.BufferSeconds`; `AudioServer.GetGeneratorPlayback(handle)` returns a playback
 object with `FramesAvailable` and `PushFrames(ReadOnlySpan<float>)`). It reuses the SPSC ring and streaming-voice
 machinery that already exist (`SpscRing`, `AudioStreamChannel`). The render thread keeps it two blocks ahead. It is
-public engine API, so games get Godot's procedural-audio path too, and it is documented in [audio.md](../audio.md).
+public engine API, so games get Godot's procedural-audio path too, and it is documented in [audio.md](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/audio.md).
 
 Latency: two 256-frame blocks plus the device buffer, about 20 ms at 48 kHz. Fine for arranging and acceptable for
 playing a keyboard in v1. Recording compensates for it (below).
@@ -313,7 +313,7 @@ Four PRs, each usable on its own:
 4. **MIDI input:** RtMidi in the helper, device settings, live play, recording.
 
 Docs with the PRs: a new `docs/design/music-editor.md` (this proposal, rewritten as the as-built design),
-[audio.md](../audio.md) (`AudioStreamGenerator`), [editor.md](../editor.md) (song tabs), [natives.md](../natives.md)
+[audio.md](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/audio.md) (`AudioStreamGenerator`), [editor.md](../editor.md) (song tabs), [natives.md](https://github.com/Mainframe-Games/mainframe-engine/blob/main/docs/design/natives.md)
 (`mfplughost`), `THIRD_PARTY_NOTICES.md`, ADRs for "out-of-process VST3 host, logic in C#" and "songs render to
 files; games never host plugins", and the milestone table.
 

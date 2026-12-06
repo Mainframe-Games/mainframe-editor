@@ -18,7 +18,7 @@ public class EditorRenderTests
     private static int Px(HostResult result, int points) => (int)MathF.Round(points * result.ContentScale);
 
     private static string ShowcaseScene =>
-        Path.Combine(RenderTestEnvironment.RepositoryRoot, "Tests", "Assets", "Scenes", "Showcase.mfscene");
+        Path.Combine(RenderTestEnvironment.EngineRoot, "Tests", "Assets", "Scenes", "Showcase.mfscene");
 
     [Fact]
     public void SmokeRunPicksEditsUndoesSavesReloadsAndAllocatesNothingWhenIdle()
@@ -229,7 +229,7 @@ public class EditorRenderTests
         var project = Path.Combine(GoldenPaths.Root, "FsGame");
         if (Directory.Exists(project))
             Directory.Delete(project, recursive: true);
-        CopyDirectory(Path.Combine(RenderTestEnvironment.RepositoryRoot, "Templates", "MainframeEngine.Templates", "content", "mfgame", "Assets"),
+        CopyDirectory(Path.Combine(RenderTestEnvironment.EngineRoot, "Templates", "MainframeEngine.Templates", "content", "mfgame", "Assets"),
             Path.Combine(project, "Assets"));
         new ProjectSettings { Name = "FsGame", MainScene = "Assets/Scenes/Main.mfscene" }.Save(project);
 

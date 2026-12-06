@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- BenchmarkDotNet suite of the editor (the music editor's wavetable synth); run with "just bench". BenchmarkHost is
+       a copy of the engine's (engine/Tests/MainframeEngine.Benchmarks). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" />
+  </ItemGroup>
+
+  <!-- BenchmarkHost builds the benchmarks from this file rather than searching the repository for it. -->
+  <ItemGroup>
+    <AssemblyMetadata Include="BenchmarkProjectFile" Value="$(MSBuildProjectFullPath)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\MainframeEngine.Editor\MainframeEngine.Editor.csproj" />
+  </ItemGroup>
+
+</Project>
