@@ -4,7 +4,14 @@ Instructions for any coding agent, or person, working here. Read `.agents/workfl
 `.agents/mainframe-workflow/workflow/README.md`, before starting work. `CLAUDE.md` only imports this file.
 
 The editor for [Mainframe Engine](https://github.com/Mainframe-Games/mainframe-engine) games. It moved here from the
-engine repo with its history (engine ADR 0289):
+engine repo with its history (engine ADR 0289).
+
+**Game mode is frozen** (engine ADR 0291, `engine/docs/design/future/editor-phase-out.md`): no new Game-mode features
+or fixes. Keep it building on an engine bump with the smallest change; a Game-mode test an engine bump breaks is
+skipped with a pointer to the proposal, not repaired. Music and Video modes move to their own apps (Mainframe Music,
+Mainframe Video), then the editor is archived. Work on Music and Video goes on until they move.
+
+The repository:
 
 - `MainframeEngine.Editor/` — the editor exe: `EditorApp : Engine` runs the tree in `SceneTree.EditMode` with an
   `EditorWorkspace` node; RmlUi panels in `Assets/Editor/`; `Projects/` (Project Manager, New Project, code reload),
