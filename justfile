@@ -152,7 +152,11 @@ format-check:
 
 # Status changes merged since the last state sync: each new log's "## State changes"
 state-pending:
-    bash .agents/mainframe-workflow/scripts/check.sh --pending
+    bash "${MAINFRAME_WORKFLOW:-$HOME/.claude/plugins/marketplaces/mainframe}/scripts/check.sh" --pending
+
+# The workflow's check on this branch (the mainframe-workflow plugin's clone; MAINFRAME_WORKFLOW overrides it)
+workflow-check:
+    bash "${MAINFRAME_WORKFLOW:-$HOME/.claude/plugins/marketplaces/mainframe}/scripts/check.sh"
 
 # The docs site (docs-site/, Astro Starlight) with live reload (needs Node 22.12+; installs its npm packages on first run)
 docs *args:
